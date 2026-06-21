@@ -110,6 +110,25 @@ namespace ECommerce.Infrastructure.Data
                 relationship.DeleteBehavior = DeleteBehavior.Restrict;
             }
 
+            modelBuilder.Entity<User>().HasData(new User
+            {
+                Id = 1,
+                FirstNameEn = "omar",
+                MiddleNameEn = "ahmad",
+                LastNameEn = "khashman",
+                FirstNameAr = "عمر",
+                MiddleNameAr = "أحمد",
+                LastNameAr = "الخشمان",
+                Email = "khashmanomar@example.com",
+                Phone = "0799732669",
+                IsDeleted = false,
+                IsActive = true,
+                IsEmailVerified = false,
+                CreatedAt = new DateTime(2026, 1, 1),
+                CreatedBy = 1,
+                PasswordHash = "+P67WdaBs6C5VAoyeJV1fzygfOwWiyTVFOwkIWhKXPOAA9V/wA=="
+            });
+
             modelBuilder.Entity<OrderStatus>().HasData(
                 new OrderStatus { Id = 1, NameEn = "Pending", NameAr = "قيد الانتظار" },
                 new OrderStatus { Id = 2, NameEn = "Confirmed", NameAr = "تم التأكيد" },
