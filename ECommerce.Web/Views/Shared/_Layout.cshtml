@@ -15,6 +15,7 @@
     <link href="~/bootstrap-icons/font/bootstrap-icons.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css" />
     <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 </head>
 <body>
 
@@ -66,7 +67,7 @@
                             <i class="bi bi-translate text-success fs-5"></i>
                             <span>@(CultureInfo.CurrentCulture.TwoLetterISOLanguageName == "ar" ? "العربية" : "English")</span>
                         </button>
-                        <ul class="dropdown-menu shadow" aria-labelledby="langDropdown">
+                        <ul class="dropdown-menu @(CultureInfo.CurrentCulture.TextInfo.IsRightToLeft ? "dropdown-menu-start" : "dropdown-menu-end") shadow" aria-labelledby="langDropdown">
                             <li>
                                 <form asp-controller="Language" asp-action="SetLanguage"
                                       asp-route-culture="en"
@@ -110,15 +111,14 @@
                                 <i class="bi bi-person-circle fs-3"></i>
                             </button>
 
-                            <div class="dropdown-menu shadow" aria-labelledby="dropdownMenuButton">
+                            <div class="dropdown-menu @(CultureInfo.CurrentCulture.TextInfo.IsRightToLeft ? "dropdown-menu-start" : "dropdown-menu-end")  shadow" aria-labelledby="dropdownMenuButton">
                                 <a class="dropdown-item d-flex align-items-center gap-2 fw-semibold fs-6" asp-controller="Profile" asp-action="MyProfile">
                                     <i class="bi bi-person fs-5 text-success"></i> @Localizer["MyProfile"]
                                 </a>
                                 <hr class="dropdown-divider">
                                 @if (User.IsInRole("Customer"))
                                 {
-                                    <a class="dropdown-item d-flex align-items-center gap-2 fw-semibold fs-6"
-                                       asp-controller="Orders" asp-action="Index">
+                                    <a class="dropdown-item d-flex align-items-center gap-2 fw-semibold fs-6" asp-controller="Orders" asp-action="Index">
                                         <i class="bi bi-bag-check fs-5 text-success"></i> @Localizer["MyOrders"]
                                     </a>
                                     <hr class="dropdown-divider">
@@ -141,7 +141,7 @@
                         </li>
                         <li class="nav-item">
                             <a class="btn btn-success btn-sm px-4 rounded-pill fw-semibold shadow-sm text-white border-0"
-                               asp-controller="Account" asp-action="Register" style="background-color: #198754;">
+                               asp-controller="Account" asp-action="Register">
                                 @Localizer["SignUp"]
                             </a>
                         </li>
@@ -165,24 +165,37 @@
         </div>
     </div>
 
-    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
-    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/ModalManager.js"></script>   <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
 
-    @await RenderSectionAsync("Scripts", required: false)
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-    @if (TempData["NotifyMessage"] != null)
-    {
-        <script>
-            document.addEventListener("DOMContentLoaded", function () {
-                var toastEl = document.getElementById('appToast');
-                var toast = new bootstrap.Toast(toastEl, { delay: 4000 });
-                toast.show();
-            });
-        </script>
-    }
+    <script>
+        $(document).ready(function () {
+            @if (TempData["AlertMessage"] != null)
+            {
+                    <text>
+                    Swal.fire({
+                        title: "@(TempData["AlertTitle"] ?? "Notification")",
+                        text: "@TempData["AlertMessage"]",
+                        icon: "@(TempData["AlertType"] ?? "success")",
+                        position: 'center',
+                        showConfirmButton: true,
+                        confirmButtonColor: '#212529',
+                        customClass: {
+                            popup: 'rounded-0',
+                            confirmButton: 'rounded-0 text-uppercase small px-4'
+                        }
+                    });
+                    </text>
+            }
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

@@ -1,21 +1,22 @@
 ﻿@using System.Globalization
 @model ECommerce.Application.DTOs.Address.AddressDto
-
 @inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer Localizer
 
 @{
     var isArabic = CultureInfo.CurrentCulture.Name.StartsWith("ar");
-    ViewData["Title"] = Localizer["EditAddressTitle"];
 }
 
-<div class="container my-5" style="max-width: 600px;" dir="@(isArabic ? "rtl" : "ltr")">
-    <div class="card border rounded-0 shadow-sm bg-white">
-        <div class="card-header bg-secondary text-white py-3 rounded-0">
-            <h5 class="m-0 text-uppercase small fw-bold">
-                <i class="bi bi-pencil-square me-2"></i>@Localizer["ModifySavedAddressHeader"]
-            </h5>
-        </div>
-        <form asp-controller="Address" asp-action="Edit" method="post" class="p-4">
+<div dir="@(isArabic ? "rtl" : "ltr")">
+    <div class="modal-header bg-secondary text-white rounded-0 py-3">
+        <h5 class="modal-title text-uppercase small fw-bold m-0">
+            <i class="bi bi-pencil-square me-2"></i>@Localizer["ModifySavedAddressHeader"]
+        </h5>
+        <button type="button" class="btn-close btn-close-white small @(isArabic ? "ms-0 me-auto" : "")" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
+
+    <form asp-controller="Address" asp-action="Edit" method="post" id="editAddressForm">
+        <div class="modal-body p-4">
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
             <input type="hidden" asp-for="Id" />
             <input type="hidden" asp-for="UserId" />
 
@@ -31,7 +32,7 @@
                 <span asp-validation-for="Street" class="text-danger small"></span>
             </div>
 
-            <div class="row g-3 mb-4">
+            <div class="row g-3">
                 <div class="col-sm-7">
                     <label class="form-label small fw-bold text-muted text-uppercase mb-1">@Localizer["CityLocation"]</label>
                     <select asp-for="CityId" class="form-select rounded-0 small" required>
@@ -40,7 +41,7 @@
                             foreach (var city in ViewBag.Cities)
                             {
                                 <option value="@city.Id.ToString(CultureInfo.InvariantCulture)" selected="@(city.Id == Model?.CityId)">
-                                    @(isArabic? city.NameAr: city.NameEn)
+                                    @(isArabic? city.NameAr + "-" + city.Country.NameAr: city.NameEn + "-" + city.Country.NameEn)
                                 </option>
                             }
                         }
@@ -55,15 +56,15 @@
             </div>
 
             <input type="checkbox" asp-for="IsDefault" class="form-check-input rounded-0 d-none" value="false" />
+        </div>
 
-            <div class="pt-3 border-top d-flex justify-content-end gap-2">
-                <a asp-controller="Profile" asp-action="MyProfile" class="btn btn-outline-secondary rounded-0 text-uppercase small px-4">
-                    @Localizer["DiscardChangesButton"]
-                </a>
-                <button type="submit" class="btn btn-dark rounded-0 text-uppercase small px-4">
-                    @Localizer["UpdateDetailsButton"]
-                </button>
-            </div>
-        </form>
-    </div>
+        <div class="modal-footer d-flex justify-content-end gap-2 border-top pt-3 bg-light rounded-0">
+            <button type="button" class="btn btn-outline-secondary rounded-0 text-uppercase small px-4" data-bs-dismiss="modal">
+                @Localizer["DiscardChangesButton"]
+            </button>
+            <button type="submit" class="btn btn-dark rounded-0 text-uppercase small px-4">
+                @Localizer["UpdateDetailsButton"]
+            </button>
+        </div>
+    </form>
 </div>

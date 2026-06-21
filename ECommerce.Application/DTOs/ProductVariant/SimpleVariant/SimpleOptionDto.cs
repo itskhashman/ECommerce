@@ -2,6 +2,7 @@
 {
     public class SimpleOptionDto : BaseDto
     {
+        public int ProductVariantId { get; set; }
         public string NameEn { get; set; } = null!;
         public string NameAr { get; set; } = null!;
         public decimal Price { get; set; }

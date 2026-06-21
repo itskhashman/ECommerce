@@ -132,6 +132,9 @@
   <data name="ActiveAccount" xml:space="preserve">
     <value>حساب نشط</value>
   </data>
+  <data name="NotActiveAccount" xml:space="preserve">
+    <value>حساب غير نشط</value>
+  </data>
   <data name="PersonalIdentity" xml:space="preserve">
     <value>الهوية الشخصية</value>
   </data>

@@ -12,6 +12,7 @@ namespace ECommerce.Application.Interface.Repository
         public Task<User?> GetUserByEmailAsync(string email);
         public Task<IEnumerable<User>?> GetUsersByRoleAsync(int roleId);
         public Task<string?> GetUserRoleAsync(int userId);
+        public Task<User?> GetUserByIdAsync(int userId);
         public Task<User?> GetUserWithAddressesAsync(int userId);
         public Task<User?> UpdateUserInfo(User user, int? RoleId);
         public Task<bool> SoftDeleteUserAsync(int userId);

@@ -2,6 +2,7 @@
 using ECommerce.Application.DTOs.Category;
 using ECommerce.Application.DTOs.ProductImage;
 using ECommerce.Application.DTOs.Products;
+using ECommerce.Application.Interfaces;
 using ECommerce.Application.Interfaces.services;
 using ECommerce.Web.Common;
 using Microsoft.AspNetCore.Authorization;
@@ -14,6 +15,7 @@ namespace ECommerce.Web.Controllers
     public class ProductsController : Controller
     {
         private readonly IProductService _productService;
+        private readonly IUserService _userService;
         private readonly ICategoryService _categoryService;
         private readonly IMapper _mapper;
         private readonly IFileStorageService _fileStorageService;
@@ -21,11 +23,13 @@ namespace ECommerce.Web.Controllers
         public ProductsController(
             IProductService productService,
             ICategoryService categoryService,
+            IUserService userService,
             IMapper mapper,
             IFileStorageService fileStorageService)
         {
             _productService = productService;
             _categoryService = categoryService;
+            _userService = userService;
             _mapper = mapper;
             _fileStorageService = fileStorageService;
         }
@@ -35,7 +39,7 @@ namespace ECommerce.Web.Controllers
             var products = await _productService.GetAllProductsWithMainImageAsync();
             return View(products);
         }
-        [HttpGet("Product/Details")]
+        [HttpGet]
         public async Task<IActionResult> Details(int id)
         {
             var product = await _productService.GetByIdAsync(id);
@@ -43,23 +47,25 @@ namespace ECommerce.Web.Controllers
             {
                 return NotFound();
             }
-            return View(product);
+            product.User = await _userService.GetUserByIdAsync(product.CreatedBy);
+            return PartialView(product);
         }
         [HttpGet]
         public async Task<IActionResult> Create()
         {
             await PopulateDropdownsAsync();
             ViewBag.SubCategories = new SelectList(Enumerable.Empty<SelectListItem>());
-            return View();
+            return PartialView();
         }
 
         [HttpPost]
-        public async Task<IActionResult> Create([FromForm] CreateProductDto dto)
+        public async Task<IActionResult> Create(CreateProductDto dto)
         {
             if (!ModelState.IsValid)
             {
                 await PopulateDropdownsAsync();
-                return View(dto);
+                ViewBag.SubCategories = new SelectList(Enumerable.Empty<SelectListItem>());
+                return PartialView(dto);
             }
 
             dto.ProductImages = new List<ProductImageDto>();
@@ -87,10 +93,9 @@ namespace ECommerce.Web.Controllers
             }
 
             await _productService.CreateProductWithVariantsAsync(dto);
-
-            TempData["NotifyMessage"] = "Product along with its variant specifications and SKUs generated successfully!";
-            return RedirectToAction("Index");
+            return Json(new { success = true, message = "Product created successfully!" });
         }
+
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
@@ -101,16 +106,16 @@ namespace ECommerce.Web.Controllers
             }
 
             await PopulateEditDropdownsAsync(product);
-
-            return View(product);
+            return PartialView(product); 
         }
+
         [HttpPost]
         public async Task<IActionResult> Edit(UpdateProductDto product)
         {
             if (!ModelState.IsValid)
             {
                 await PopulateEditDropdownsAsync(product);
-                return View(product);
+                return PartialView(product);
             }
 
             if (product.ImageFiles != null && product.ImageFiles.Any())
@@ -131,7 +136,7 @@ namespace ECommerce.Web.Controllers
                             {
                                 ProductId = product.Id,
                                 URL = fileUrl,
-                                IsMain = false
+                                IsMain = (i == 0)
                             });
                         }
                     }
@@ -139,8 +144,7 @@ namespace ECommerce.Web.Controllers
             }
 
             await _productService.UpdateAsync(product);
-            TempData["NotifyMessage"] = "Product variations updated successfully!";
-            return RedirectToAction("Index");
+            return Json(new { success = true, message = "Product updated successfully!" });
         }
 
         [HttpPost]

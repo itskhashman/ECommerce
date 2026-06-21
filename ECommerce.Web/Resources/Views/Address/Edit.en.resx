@@ -130,7 +130,7 @@
     <value>Street Mapping Details</value>
   </data>
   <data name="CityLocation" xml:space="preserve">
-    <value>المدينة</value>
+    <value>City Location</value>
   </data>
   <data name="PostalCodeDesignation" xml:space="preserve">
     <value>Postal Code Designation</value>

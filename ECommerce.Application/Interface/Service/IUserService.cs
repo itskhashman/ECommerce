@@ -11,6 +11,7 @@ namespace ECommerce.Application.Interfaces
         public Task<IEnumerable<UserDto>?> GetAllUsersAsync();
         public Task<UserDto?> GetUserByEmailAsync(string email);
         public Task<IEnumerable<UserDto>> GetUsersByRoleAsync(int roleId);
+        public Task<UserDto?> GetUserByIdAsync(int userId);
         public Task<string?> GetUserRoleAsync(int userId);
         public Task<UserDto?> GetUserWithAddressesAsync(int userId);
         public Task<IEnumerable<AddressDto>> GetUserAddressesAsync(int userId);

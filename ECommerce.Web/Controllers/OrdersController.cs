@@ -84,7 +84,7 @@ namespace ECommerce.Web.Controllers
                 userId,
                 cart,
                 model.AddressId,
-                model.PaymentId
+                1
             );
 
             return RedirectToAction("Success", new { orderId = createdOrder.Id });

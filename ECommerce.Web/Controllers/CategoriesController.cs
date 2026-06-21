@@ -46,16 +46,16 @@ namespace ECommerce.Web.Controllers
         public async Task<IActionResult> Create()
         {
             await PopulateParentCategoriesSelectList();
-            return View();
+            return PartialView();
         }
-
+            
         [HttpPost]
         public async Task<IActionResult> Create(CreateCategoryDto dto)
         {
             if (!ModelState.IsValid)
             {
                 await PopulateParentCategoriesSelectList();
-                return View(dto);
+                return PartialView(dto);
             }
 
             var createdCategory = await _categoryService.CreateAsync(dto);
@@ -75,8 +75,7 @@ namespace ECommerce.Web.Controllers
                 }
             }
 
-            TempData["NotifyMessage"] = "Category created successfully!";
-            return RedirectToAction("Index");
+            return Json(new { success = true, message = "Category created successfully!" });
         }
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
@@ -87,7 +86,7 @@ namespace ECommerce.Web.Controllers
             var model = _mapper.Map<UpdateCategoryDto>(category);
 
             await PopulateParentCategoriesSelectList(category.Id);
-            return View(model);
+            return  PartialView(model);
         }
 
         [HttpPost]
@@ -96,7 +95,7 @@ namespace ECommerce.Web.Controllers
             if (!ModelState.IsValid)
             {
                 await PopulateParentCategoriesSelectList(model.Id);
-                return View(model);
+                return PartialView(model);
             }
 
             if (model.ImageFile != null && model.ImageFile.Length > 0)
@@ -114,8 +113,8 @@ namespace ECommerce.Web.Controllers
 
             await _categoryService.UpdateAsync(model);
 
-            TempData["NotifyMessage"] = "Category updated successfully!";
-            return RedirectToAction("Index");
+
+            return Json(new { success = true, message = "Category Updated successfully!" });
         }
 
         [HttpPost]
@@ -137,7 +136,11 @@ namespace ECommerce.Web.Controllers
                 parentCategories = parentCategories.Where(c => c.Id != currentCategoryId.Value);
             }
 
-            ViewBag.ParentCategories = new SelectList(parentCategories, "Id", "NameEn");
+            bool isArabic = System.Globalization.CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+
+            string textField = isArabic ? "NameAr" : "NameEn";
+
+            ViewBag.ParentCategories = new SelectList(parentCategories, "Id", textField);
         }
     }
 }

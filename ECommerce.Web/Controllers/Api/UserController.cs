@@ -73,5 +73,29 @@ namespace ECommerce.Web.Controllers.Api
                 return StatusCode(500, new { success = false, message = ex.Message });
             }
         }
+        [HttpPost("Delete/{userId:int}")]
+        public async Task<IActionResult> DeleteUser([FromRoute] int userId)
+        {
+            if (userId <= 0)
+            {
+                return BadRequest(new { success = false, message = "Invalid user account identifier parameters." });
+            }
+
+            try
+            {
+                var result = await _identityService.DeleteAsync(userId);
+
+                if (!result)
+                {
+                    return BadRequest(new { success = false, message = "Could not remove user account. The record might not exist or has active relational constraints." });
+                }
+
+                return Ok(new { success = true, message = "User account context completely dropped and deleted successfully!" });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, message = $"A system error occurred: {ex.Message}" });
+            }
+        }
     }
 }

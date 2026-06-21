@@ -168,4 +168,7 @@
   <data name="TotalPaidLabel" xml:space="preserve">
     <value>Total Paid:</value>
   </data>
+  <data name="BackToOrdersButton" xml:space="preserve">
+    <value>Back to Orders</value>
+  </data>
 </root>

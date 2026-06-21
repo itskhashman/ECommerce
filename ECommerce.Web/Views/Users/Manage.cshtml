@@ -1,28 +1,35 @@
 ﻿@model IEnumerable<ECommerce.Application.DTOs.User.UserDto>
+@using Microsoft.AspNetCore.Mvc.Localization
+@using System.Text.Encodings.Web
+@inject IViewLocalizer Localizer
 
-<div class="container py-4">
+@{
+    var isRtl = System.Globalization.CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+}
+
+<div class="container py-4" dir="@(isRtl ? "rtl" : "ltr")">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h2 class="text-dark fw-bold">Manage Users</h2>
-            <p class="text-muted small">Manage your platform users</p>
+            <h2 class="text-dark fw-bold m-0">@Localizer["ManageUsers"]</h2>
+            <p class="text-muted small m-0">@Localizer["ManageUsersSubtitle"]</p>
         </div>
-        <a asp-action="Create" class="btn btn-success px-4 shadow-sm fw-medium">
-            Add New User
-        </a>
+        <button type="button" id="BtnCreateUser" class="btn btn-success px-4 shadow-sm fw-medium">
+            <i class="bi bi-plus-lg @(isRtl ? "ms-2" : "me-2")"></i>@Localizer["AddNewUser"]
+        </button>
     </div>
 
-    <div class="card shadow-sm p-3">
+    <div class="card shadow-sm p-3 rounded-3">
         <div class="table-responsive">
             <table id="usersTable" class="table table-striped table-hover align-middle mb-0 w-100">
-                <thead class="bg-light border">
+                <thead class="bg-light border-bottom">
                     <tr>
-                        <th class="py-3 px-4 text-secondary text-uppercase fs-7 fw-bold" style="letter-spacing: 0.5px; font-size: 0.75rem;">ID</th>
-                        <th class="py-3 text-secondary text-uppercase fs-7 fw-bold" style="letter-spacing: 0.5px; font-size: 0.75rem;">Full Name</th>
-                        <th class="py-3 text-secondary text-uppercase fs-7 fw-bold" style="letter-spacing: 0.5px; font-size: 0.75rem;">Role</th>
-                        <th class="py-3 text-secondary text-uppercase fs-7 fw-bold" style="letter-spacing: 0.5px; font-size: 0.75rem;">Email</th>
-                        <th class="py-3 text-secondary text-uppercase fs-7 fw-bold" style="letter-spacing: 0.5px; font-size: 0.75rem;">Phone</th>
-                        <th class="py-3 text-secondary text-uppercase fs-7 fw-bold" style="letter-spacing: 0.5px; font-size: 0.75rem;">Status</th>
-                        <th class="py-3 px-4 text-secondary text-uppercase fs-7 fw-bold text-end" style="letter-spacing: 0.5px; font-size: 0.75rem;">Actions</th>
+                        <th class="py-3 px-3 text-secondary text-uppercase fw-bold" style="letter-spacing: 0.5px; font-size: 0.75rem;">@Localizer["Id"]</th>
+                        <th class="py-3 text-secondary text-uppercase fw-bold" style="letter-spacing: 0.5px; font-size: 0.75rem;">@Localizer["FullName"]</th>
+                        <th class="py-3 text-secondary text-uppercase fw-bold" style="letter-spacing: 0.5px; font-size: 0.75rem;">@Localizer["Role"]</th>
+                        <th class="py-3 text-secondary text-uppercase fw-bold" style="letter-spacing: 0.5px; font-size: 0.75rem;">@Localizer["Email"]</th>
+                        <th class="py-3 text-secondary text-uppercase fw-bold" style="letter-spacing: 0.5px; font-size: 0.75rem;">@Localizer["Phone"]</th>
+                        <th class="py-3 text-secondary text-uppercase fw-bold" style="letter-spacing: 0.5px; font-size: 0.75rem;">@Localizer["Status"]</th>
+                        <th class="py-3 px-3 text-secondary text-uppercase fw-bold text-end" style="letter-spacing: 0.5px; font-size: 0.75rem;">@Localizer["Actions"]</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -31,35 +38,44 @@
                         foreach (var user in Model)
                         {
                             var primaryRole = user.UserRoles?.FirstOrDefault()?.Role;
-                            var roleName = primaryRole?.NameEn ?? "No Role Assigned";
+                            var roleName = isRtl
+                            ? (primaryRole?.NameAr ?? "لا يوجد دور معين")
+                            : (primaryRole?.NameEn ?? "No Role Assigned");
 
                             <tr id="user-row-@user.Id">
-                                <td class="small text-muted">@user.Id</td>
-                                <td class="fw-bold text-dark">@user.FirstNameEn @user.MiddleNameEn @user.LastNameEn</td>
-                                <td><span class="badge bg-light text-dark border">@roleName</span></td>
-                                <td>@user.Email</td>
-                                <td>@(string.IsNullOrEmpty(user.Phone) ? "N/A" : user.Phone)</td>
-                                <td>
-                                    @if (user.IsActive)
+                                <td class="small text-muted px-3">@user.Id</td>
+                                <td class="fw-bold text-dark">
+                                    @if (isRtl)
                                     {
-                                        <span class="badge rounded-pill bg-success">Active</span>
+                                        @($"{user.FirstNameAr} {user.MiddleNameAr} {user.LastNameAr}")
                                     }
                                     else
                                     {
-                                        <span class="badge rounded-pill bg-danger">Inactive</span>
+                                        @($"{user.FirstNameEn} {user.MiddleNameEn} {user.LastNameEn}")
                                     }
                                 </td>
-                                <td class="text-end">
-                                    <div class="btn-group gap-2 justify-content-end">
-                                        <a asp-action="Edit" asp-route-id="@user.Id" class="btn btn-sm btn-success shadow-sm">
+                                <td><span class="badge bg-light text-dark border">@roleName</span></td>
+                                <td class="text-start">@user.Email</td>
+                                <td class="text-start">@(string.IsNullOrEmpty(user.Phone) ? Localizer["NotAvailable"].Value : user.Phone)</td>
+                                <td>
+                                    @if (user.IsActive)
+                                    {
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle px-2.5 py-1.5 rounded-pill fw-medium">@Localizer["Active"]</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2.5 py-1.5 rounded-pill fw-medium">@Localizer["Inactive"]</span>
+                                    }
+                                </td>
+                                <td class="text-end px-3">
+                                    <div class="d-flex gap-2 justify-content-end">
+                                        <button type="button" class="btn btn-sm btn-outline-success shadow-sm btn-edit-user" data-id="@user.Id">
                                             <i class="bi bi-pencil-fill"></i>
-                                        </a>
-                                        <form asp-action="Delete" asp-route-id="@user.Id" method="post" class="m-0"
-                                              onsubmit="return confirm('Are you sure you want to permanently remove this user?');">
-                                            <button type="submit" class="btn btn-sm btn-danger shadow-sm">
-                                                <i class="bi bi-trash3-fill"></i>
-                                            </button>
-                                        </form>
+                                        </button>
+
+                                        <button type="button" class="btn btn-sm btn-outline-danger shadow-sm" onclick="deleteUserAccount(@user.Id)">
+                                            <i class="bi bi-trash3-fill"></i>
+                                        </button>
                                     </div>
                                 </td>
                             </tr>
@@ -73,8 +89,10 @@
 
 @section Scripts {
     <script>
+        let trackingDataTableInstance;
+
         $(document).ready(function () {
-            $('#usersTable').DataTable({
+            trackingDataTableInstance = $('#usersTable').DataTable({
                 "paging": true,
                 "lengthChange": true,
                 "searching": true,
@@ -82,19 +100,85 @@
                 "info": true,
                 "autoWidth": false,
                 "responsive": true,
+                "language": {
+                    "url": "@(isRtl ? "https://cdn.datatables.net/plug-ins/1.13.6/i18n/ar.json" : "")"
+                },
                 "columnDefs": [
                     { "orderable": false, "targets": [6] }
                 ]
             });
 
-            @if (TempData["SuccessMessage"] != null)
-            {
-                    <text>alert('@TempData["SuccessMessage"]');</text>
-            }
-            @if (TempData["ErrorMessage"] != null)
-            {
-                    <text>alert('@TempData["ErrorMessage"]');</text>
-            }
+            var createUserModal = new ModalManager({
+                viewUrl: "/Users/Create",
+                modalClass: "userCreate"
+            });
+
+            var editUserModal = new ModalManager({
+                viewUrl: "/Users/Edit",
+                modalClass: "userEdit"
+            });
+
+            createUserModal.onResult(function () {
+                location.reload();
+            });
+
+            editUserModal.onResult(function () {
+                location.reload();
+            });
+
+            $('#BtnCreateUser').click(function (e) {
+                e.preventDefault();
+                createUserModal.open();
+            });
+
+            $('#usersTable').on('click', '.btn-edit-user', function (e) {
+                e.preventDefault();
+                var id = $(this).data('id');
+                if (!id) {
+                    console.warn("Edit action missing data-id context pointer.");
+                    return;
+                }
+                editUserModal.open({ id: id });
+            });
         });
+
+        async function deleteUserAccount(recordIdentifier) {
+            const confirmationMessage = "Are you sure you want to permanently remove this user account?";
+            if (!confirm(confirmationMessage)) {
+                return;
+            }
+
+            const secureDeleteEndpoint = `/api/User/Delete/${recordIdentifier}`;
+
+            try {
+                const response = await fetch(secureDeleteEndpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const payload = await response.json();
+
+                if (response.ok && payload.success) {
+                    alert(payload.message);
+
+                    const rowElement = $(`#user-row-${recordIdentifier}`);
+
+                    rowElement.fadeOut(400, function() {
+                        if (trackingDataTableInstance) {
+                            trackingDataTableInstance.row(rowElement).remove().draw(false);
+                        } else {
+                            rowElement.remove();
+                        }
+                    });
+                } else {
+                    alert(payload.message || "Failed to delete user account.");
+                }
+            } catch (error) {
+                console.error("Deletion pipeline processing error:", error);
+                alert("An unexpected network or system error occurred while processing the deletion loop.");
+            }
+        }
     </script>
 }
