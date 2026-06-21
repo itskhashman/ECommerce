@@ -168,4 +168,7 @@
   <data name="TotalPaidLabel" xml:space="preserve">
     <value>إجمالي المدفوع:</value>
   </data>
+  <data name="BackToOrdersButton" xml:space="preserve">
+    <value>العودة إلى الطلبات</value>
+  </data>
 </root>

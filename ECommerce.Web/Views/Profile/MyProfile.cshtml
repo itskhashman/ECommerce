@@ -36,7 +36,6 @@
         </div>
 
         <div class="col-lg-9 col-md-8">
-
             <div id="profile-info" class="tab-panel">
                 <div class="row g-4">
                     <div class="col-lg-4">
@@ -48,7 +47,14 @@
                                 @(isArabic ? $"{Model?.FirstNameAr} {Model?.LastNameAr}" : $"{Model?.FirstNameEn} {Model?.LastNameEn}")
                             </h5>
                             <p class="text-muted small text-break mb-3">@Model?.Email</p>
-                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1 small fw-normal">@Localizer["ActiveAccount"]</span>
+                            @if (Model.IsActive)
+                            {
+                                <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1 small fw-normal">@Localizer["ActiveAccount"]</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3 py-1 small fw-normal">@Localizer["NotActiveAccount"]</span>
+                            }
                         </div>
                     </div>
 
@@ -56,9 +62,12 @@
                         <div class="card border rounded-0 shadow-sm bg-white h-100">
                             <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom">
                                 <h6 class="m-0 fw-bold text-uppercase text-secondary small">@Localizer["PersonalIdentity"]</h6>
-                                <a asp-controller="Profile" asp-action="Edit" class="btn btn-sm btn-outline-dark rounded-0 text-uppercase small px-3">
-                                    <i class="bi bi-pencil-square me-1"></i> @Localizer["EditDetails"]
-                                </a>
+                                @if (User.IsInRole("Customer"))
+                                {
+                                    <button type="button" id="BtnEditProfile" data-id="@Model?.Id" class="btn btn-sm btn-outline-dark rounded-0 text-uppercase small px-3">
+                                        <i class="bi bi-pencil-square me-1"></i> @Localizer["EditDetails"]
+                                    </button>
+                                }
                             </div>
                             <div class="card-body p-4 small">
                                 <div class="mb-3 pb-2 border-bottom @(isArabic ? "text-start" : "")" dir="ltr">
@@ -85,9 +94,9 @@
                         <h6 class="m-0 fw-bold text-uppercase text-secondary small">
                             <i class="bi bi-geo-alt-fill me-1"></i>@Localizer["ShippingDestinations"]
                         </h6>
-                        <a asp-controller="Address" asp-action="Create" class="btn btn-sm btn-dark rounded-0 text-uppercase small px-3">
+                        <button type="button" id="BtnCreateAddress" class="btn btn-sm btn-dark rounded-0 text-uppercase small px-3">
                             @Localizer["AddAddress"]
-                        </a>
+                        </button>
                     </div>
                     <div class="card-body p-4">
                         @if (Model?.Address == null || !Model.Address.Any())
@@ -119,9 +128,9 @@
                                                 <p class="mb-0 text-muted">@Localizer["PostalIndex"]: <span class="font-monospace text-dark fw-bold">@address.PostalCode</span></p>
                                             </div>
                                             <div class="d-flex justify-content-end gap-3 pt-2 border-top small mt-auto">
-                                                <a asp-controller="Address" asp-action="Edit" asp-route-addressId="@address.Id.ToString(CultureInfo.InvariantCulture)" class="text-decoration-none text-secondary hover-dark fw-bold">
+                                                <button type="button" data-id="@address.Id" class="btn btn-link p-0 m-0 border-0 text-decoration-none text-secondary hover-dark fw-bold btn-edit-address small">
                                                     <i class="bi bi-pencil-square"></i> @Localizer["Modify"]
-                                                </a>
+                                                </button>
                                                 @if (!address.IsDefault)
                                                 {
                                                     var confirmationMsg = JavaScriptEncoder.Default.Encode(Localizer["DropAddressConfirmation"].Value);
@@ -140,7 +149,6 @@
                     </div>
                 </div>
             </div>
-
         </div>
     </div>
 </div>
@@ -151,9 +159,14 @@
         color: #ffffff !important;
         border-color: #198754 !important;
     }
+
+    .hover-dark:hover {
+        color: #212529 !important;
+    }
 </style>
 
 @section Scripts {
+    <partial name="_ValidationScriptsPartial" />
     <script>
         function switchProfileTab(targetPanelId, activeBtn) {
             document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('d-none'));
@@ -165,5 +178,60 @@
 
             activeBtn.classList.add('list-group-item-success', 'active-success');
         }
+
+        $(document).ready(function () {
+            @if (ViewData["ActiveTab"]?.ToString() == "addresses")
+            {
+                        <text>
+                        var addressBtn = $('#profile-tabs button').filter(function() {
+                            return $(this).attr('onclick')?.includes('addresses-info');
+                        });
+                        if (addressBtn.length) {
+                            addressBtn.trigger('click');
+                        }
+                        </text>
+            }
+
+            var profileEditModal = new ModalManager({
+                viewUrl: "/Profile/Edit",
+                modalClass: "profileEdit"
+            });
+            profileEditModal.onResult(function () { location.reload(); });
+
+            $('#BtnEditProfile').on('click', function (e) {
+                e.preventDefault();
+                var id = $(this).data('id');
+                if (id) { profileEditModal.open({ id: id }); }
+            });
+
+            var addressCreateModal = new ModalManager({
+                viewUrl: "/Address/Create",
+                modalClass: "addressCreate"
+            });
+                    
+            addressCreateModal.onResult(function () {
+            window.location.href = '@Url.Action("MyProfile", "Profile", new { activeTab = "addresses" })';
+            });
+
+            $('#BtnCreateAddress').on('click', function (e) {
+                e.preventDefault();
+                addressCreateModal.open();
+            });
+
+            var addressEditModal = new ModalManager({
+                viewUrl: "/Address/Edit",
+                modalClass: "addressEdit"
+            });
+
+            addressEditModal.onResult(function () {
+            window.location.href = '@Url.Action("MyProfile", "Profile", new { activeTab = "addresses" })';
+            });
+
+            $('.btn-edit-address').on('click', function (e) {
+                e.preventDefault();
+                var id = $(this).data('id');
+                if (id) { addressEditModal.open({ addressId: id }); }
+            });
+        });
     </script>
 }

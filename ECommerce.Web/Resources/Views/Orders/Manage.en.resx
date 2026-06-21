@@ -162,4 +162,25 @@
   <data name="ThDatePlaced" xml:space="preserve">
     <value>Date Placed</value>
   </data>
+  <data name="DtSearch" xml:space="preserve">
+    <value>Search:</value>
+  </data>
+  <data name="DtInfo" xml:space="preserve">
+    <value>Showing START to END of TOTAL entries</value>
+  </data>
+  <data name="DtLengthMenu" xml:space="preserve">
+    <value>Show MENU entries</value>
+  </data>
+  <data name="DtFirst" xml:space="preserve">
+    <value>First</value>
+  </data>
+  <data name="DtNext" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="DtLast" xml:space="preserve">
+    <value>Last</value>
+  </data>
+  <data name="DtPrevious" xml:space="preserve">
+    <value>Previous</value>
+  </data>
 </root>

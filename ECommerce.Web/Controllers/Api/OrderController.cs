@@ -23,7 +23,7 @@ namespace ECommerce.Web.Controllers.Api
             {
                 await _orderService.UpdateOrderAsync(userId ,orderStatusId);
 
-                return Ok(new { success = true, message = "Address updated successfully!" });
+                return Ok(new { success = true, message = "Order updated successfully!" });
             }
             catch (Exception ex)
             {

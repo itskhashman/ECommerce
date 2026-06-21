@@ -1,46 +1,45 @@
 ﻿@model ECommerce.Application.DTOs.User.UpdateUserDto
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
 
-<div class="container-fluid px-4 py-3">
-    <div class="d-flex align-items-center justify-content-between pb-3 mb-4 border-bottom">
-        <div>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb mb-1">
-                    <li class="breadcrumb-item"><a asp-action="Manage" class="text-decoration-none">Users</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">Edit User Profile</li>
-                </ol>
-            </nav>
-        </div>
-        <div>
-            <a asp-action="Manage" class="btn btn-outline-secondary me-2">
-                <i class="bi bi-arrow-left"></i> Cancel
-            </a>
-        </div>
+@{
+    Layout = null;
+    var isRtl = System.Globalization.CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+}
+
+<div class="modal-header align-items-center bg-white border-bottom py-3 px-4" dir="@(isRtl ? "rtl" : "ltr")">
+    <div>
+        <h5 class="modal-title fw-bold text-dark m-0">@Localizer["EditUserModalTitle"]</h5>
+        <p class="text-muted small m-0">@Localizer["EditUserModalSubtitle"]</p>
     </div>
+    <button type="button" class="btn-close @(isRtl ? "ms-0 me-auto" : "")" data-bs-dismiss="modal" aria-label="Close"></button>
+</div>
 
-    <form asp-action="Edit" asp-route-id="" method="post" id="editUserForm">
+<form asp-action="Edit" method="post" id="editUserForm" onsubmit="interceptFormSubmissionPipeline(event, this, '@Url.Action("Edit")')" dir="@(isRtl ? "rtl" : "ltr")">
+    <div class="modal-body bg-light p-4" style="max-height: 70vh; overflow-y: auto;">
 
         <input type="hidden" asp-for="Id" />
 
-        <div class="mb-5">
-            <div class="row">
-                <div class="col-xl-3 col-lg-4">
-                    <h5 class="text-dark fw-bold">English Name</h5>
+        <div class="card card-body shadow-sm border-0 mb-4 p-4 rounded-3">
+            <div class="row align-items-start">
+                <div class="col-xl-3 mb-3 mb-xl-0">
+                    <h6 class="text-dark fw-bold m-0">@Localizer["EnglishNameSection"]</h6>
                 </div>
-                <div class="col-xl-9 col-lg-8">
+                <div class="col-xl-9">
                     <div class="row g-3">
                         <div class="col-md-4">
-                            <label asp-for="FirstNameEn" class="form-label fw-semibold text-secondary small">First Name (EN)</label>
-                            <input type="text" asp-for="FirstNameEn" class="form-control form-control-lg" />
+                            <label asp-for="FirstNameEn" class="form-label fw-semibold text-secondary small">@Localizer["FirstNameEnLabel"]</label>
+                            <input type="text" asp-for="FirstNameEn" class="form-control" />
                             <span asp-validation-for="FirstNameEn" class="text-danger small"></span>
                         </div>
                         <div class="col-md-4">
-                            <label asp-for="MiddleNameEn" class="form-label fw-semibold text-secondary small">Middle Name (EN)</label>
-                            <input type="text" asp-for="MiddleNameEn" class="form-control form-control-lg" />
+                            <label asp-for="MiddleNameEn" class="form-label fw-semibold text-secondary small">@Localizer["MiddleNameEnLabel"]</label>
+                            <input type="text" asp-for="MiddleNameEn" class="form-control" />
                             <span asp-validation-for="MiddleNameEn" class="text-danger small"></span>
                         </div>
                         <div class="col-md-4">
-                            <label asp-for="LastNameEn" class="form-label fw-semibold text-secondary small">Last Name (EN)</label>
-                            <input type="text" asp-for="LastNameEn" class="form-control form-control-lg" />
+                            <label asp-for="LastNameEn" class="form-label fw-semibold text-secondary small">@Localizer["LastNameEnLabel"]</label>
+                            <input type="text" asp-for="LastNameEn" class="form-control" />
                             <span asp-validation-for="LastNameEn" class="text-danger small"></span>
                         </div>
                     </div>
@@ -48,28 +47,26 @@
             </div>
         </div>
 
-        <hr class="my-4 text-muted opacity-25" />
-
-        <div class="mb-5">
-            <div class="row">
-                <div class="col-xl-3 col-lg-4">
-                    <h5 class="text-dark fw-bold">Arabic Name</h5>
+        <div class="card card-body shadow-sm border-0 mb-4 p-4 rounded-3">
+            <div class="row align-items-start">
+                <div class="col-xl-3 mb-3 mb-xl-0">
+                    <h6 class="text-dark fw-bold m-0">@Localizer["ArabicNameSection"]</h6>
                 </div>
-                <div class="col-xl-9 col-lg-8">
+                <div class="col-xl-9">
                     <div class="row g-3">
                         <div class="col-md-4">
-                            <label asp-for="FirstNameAr" class="form-label fw-semibold text-secondary small">First Name (AR)</label>
-                            <input type="text" asp-for="FirstNameAr" class="form-control form-control-lg text-end" />
+                            <label asp-for="FirstNameAr" class="form-label fw-semibold text-secondary small">@Localizer["FirstNameArLabel"]</label>
+                            <input type="text" asp-for="FirstNameAr" class="form-control text-end" dir="rtl" />
                             <span asp-validation-for="FirstNameAr" class="text-danger small"></span>
                         </div>
                         <div class="col-md-4">
-                            <label asp-for="MiddleNameAr" class="form-label fw-semibold text-secondary small">Middle Name (AR)</label>
-                            <input type="text" asp-for="MiddleNameAr" class="form-control form-control-lg text-end" />
+                            <label asp-for="MiddleNameAr" class="form-label fw-semibold text-secondary small">@Localizer["MiddleNameArLabel"]</label>
+                            <input type="text" asp-for="MiddleNameAr" class="form-control text-end" dir="rtl" />
                             <span asp-validation-for="MiddleNameAr" class="text-danger small"></span>
                         </div>
                         <div class="col-md-4">
-                            <label asp-for="LastNameAr" class="form-label fw-semibold text-secondary small">Last Name (AR)</label>
-                            <input type="text" asp-for="LastNameAr" class="form-control form-control-lg text-end" />
+                            <label asp-for="LastNameAr" class="form-label fw-semibold text-secondary small">@Localizer["LastNameArLabel"]</label>
+                            <input type="text" asp-for="LastNameAr" class="form-control text-end" dir="rtl" />
                             <span asp-validation-for="LastNameAr" class="text-danger small"></span>
                         </div>
                     </div>
@@ -77,80 +74,68 @@
             </div>
         </div>
 
-        <hr class="my-4 text-muted opacity-25" />
-
-        <div class="mb-5">
-            <div class="row">
-                <div class="col-xl-3 col-lg-4">
-                    <h5 class="text-dark fw-bold">Security & Contact</h5>
+        <div class="card card-body shadow-sm border-0 p-4 rounded-3">
+            <div class="row align-items-start">
+                <div class="col-xl-3 mb-3 mb-xl-0">
+                    <h6 class="text-dark fw-bold m-0">@Localizer["SecurityContactSection"]</h6>
                 </div>
-                <div class="col-xl-9 col-lg-8">
-                    <div class="row g-3">
+                <div class="col-xl-9">
+                    <div class="row g-3 align-items-center">
                         <div class="col-md-4">
-                            <label asp-for="Email" class="form-label fw-semibold text-secondary small">Email Address</label>
-                            <input type="email" asp-for="Email" class="form-control form-control-lg" />
+                            <label asp-for="Email" class="form-label fw-semibold text-secondary small">@Localizer["EmailLabel"]</label>
+                            <input type="email" asp-for="Email" class="form-control" />
                             <span asp-validation-for="Email" class="text-danger small"></span>
                         </div>
                         <div class="col-md-4">
-                            <label asp-for="Phone" class="form-label fw-semibold text-secondary small">Phone Number</label>
-                            <input type="text" asp-for="Phone" class="form-control form-control-lg" />
+                            <label asp-for="Phone" class="form-label fw-semibold text-secondary small">@Localizer["PhoneLabel"]</label>
+                            <input type="text" asp-for="Phone" class="form-control" />
                             <span asp-validation-for="Phone" class="text-danger small"></span>
                         </div>
                         <div class="col-md-4">
-                            <label asp-for="RoleId" class="form-label fw-semibold text-secondary small">Role</label>
-                            <select asp-for="RoleId" class="form-select form-select-lg">
-                                <option value="" disabled>-- Select Access level --</option>
-                                <option value="1">Admin</option>
-                                <option value="2">Customer</option>
+                            <label asp-for="RoleId" class="form-label fw-semibold text-secondary small">@Localizer["RoleLabel"]</label>
+                            <select asp-for="RoleId" class="form-select">
+                                <option value="" disabled>@Localizer["SelectAccessLevelPlaceholder"]</option>
+                                <option value="1">@Localizer["RoleAdminOption"]</option>
+                                <option value="2">@Localizer["RoleCustomerOption"]</option>
                             </select>
                             <span asp-validation-for="RoleId" class="text-danger small"></span>
                         </div>
-                    </div>
-
-                    <div class="row mt-4 pt-2">
-                        <div class="col-md-6 mb-3">
-                            <div class="form-check form-switch p-0 ps-5 d-flex align-items-center gap-3">
+                        <div class="col-12 mt-3">
+                            <div class="form-check form-switch p-0 d-flex align-items-center gap-3 @(isRtl ? "pe-5" : "ps-5")">
                                 <input type="checkbox"
                                        name="IsActive"
                                        id="edit-active"
                                        value="true"
                                        class="form-check-input ms-0 scale-switch"
-                                       @(Model.IsActive == true ? "checked" : "") />
+                                       @((Model.IsActive ?? false) ? "checked" : "") />
                                 <input type="hidden" name="IsActive" value="false" />
 
-                                <label class="form-check-label fw-bold text-dark mb-0" for="edit-active">Is Active</label>
+                                <label class="form-check-label fw-bold text-dark mb-0" for="edit-active">@Localizer["IsActiveLabel"]</label>
                             </div>
                         </div>
-                        <input type="hidden" name="IsEmailVerified" value="false" />
                     </div>
-
+                    <input type="hidden" name="IsEmailVerified" value="false" />
                 </div>
             </div>
         </div>
+    </div>
 
-        <div class="bg-light p-3 rounded-3 d-flex justify-content-end gap-3 mt-5 border">
-            <a asp-action="Manage" class="btn btn-link text-decoration-none text-secondary px-4 fw-semibold">Discard</a>
-            <button type="submit" class="btn btn-success px-5 fw-semibold shadow-sm">Save Changes</button>
-        </div>
-    </form>
-</div>
+    <div class="modal-footer bg-white border-top p-3 px-4 d-flex justify-content-end gap-2" dir="@(isRtl ? "rtl" : "ltr")">
+        <button type="button" class="btn btn-link text-decoration-none text-secondary px-3 m-0 fw-semibold" data-bs-dismiss="modal">@Localizer["DiscardButton"]</button>
+        <button type="submit" class="btn btn-success px-4 shadow-sm fw-semibold">@Localizer["SaveChangesButton"]</button>
+    </div>
+</form>
 
-@section Scripts {
-    <script>
-        $(document).ready(function () {
-            $.validator.unobtrusive.parse("#editUserForm");
+<script>
+    $(document).ready(function () {
+        $.validator.unobtrusive.parse("#editUserForm");
+    });
+</script>
 
-            @if (TempData["ErrorMessage"] != null)
-            {
-                            <text>alert('@TempData["ErrorMessage"]');</text>
-            }
-        });
-    </script>
-    <style>
-        .scale-switch {
-            width: 3.5rem !important;
-            height: 1.75rem !important;
-            cursor: pointer;
-        }
-    </style>
-}
+<style>
+    .scale-switch {
+        width: 3.2rem !important;
+        height: 1.6rem !important;
+        cursor: pointer;
+    }
+</style>

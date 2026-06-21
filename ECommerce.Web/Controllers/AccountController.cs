@@ -23,7 +23,7 @@ public class AccountController : Controller
 
         var result = await _identityService.RegisterAsync(model.Username
             , model.Email, model.Password, model.FirstNameAr, model.MiddleNameAr, model.LastNameAr,
-            model.FirstNameEn, model.MiddleNameEn, model.LastNameEn, model.Phone,2,"Customer");
+            model.FirstNameEn, model.MiddleNameEn, model.LastNameEn, model.Phone, 2, "Customer");
 
         if (result) return RedirectToAction("Home", "Home");
 
@@ -48,20 +48,34 @@ public class AccountController : Controller
             return View(model);
         }
 
-        var result = await _identityService.LoginAsync(model.Email, model.Password, model.RememberMe);
-
-        if (result)
+        try
         {
-            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+            var result = await _identityService.LoginAsync(model.Email, model.Password, model.RememberMe);
+
+            if (result)
             {
-                return Redirect(returnUrl);
+                if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+                {
+                    return Redirect(returnUrl);
+                }
+                if (User.IsInRole("Admin"))
+                {
+                    return RedirectToAction("Dashboard", "Home");
+                }
+                else
+                    return RedirectToAction("Home", "Home");
             }
-            return RedirectToAction("Home", "Home");
+
+            ModelState.AddModelError(string.Empty, "Invalid login attempt.Please Try Again");
+            ViewBag.ReturnUrl = returnUrl;
+            return View(model);
+        } catch(Exception e)
+        {
+            ModelState.AddModelError(string.Empty, e.Message);
+            ViewBag.ReturnUrl = returnUrl;
+            return View(model);
         }
 
-        ModelState.AddModelError(string.Empty, "Invalid login attempt.");
-        ViewBag.ReturnUrl = returnUrl;
-        return View(model);
     }
     [HttpPost]
     public async Task<IActionResult> Logout()

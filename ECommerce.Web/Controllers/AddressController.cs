@@ -18,10 +18,12 @@ namespace ECommerce.Web.Controllers
         {
             ViewBag.Cities = await _userService.GetAllCitiesAsync();
             ViewBag.ReturnUrl = returnUrl;
+
             var domainUserIdClaim = User.FindFirst("DomainUserId")?.Value;
             var userId = int.TryParse(domainUserIdClaim, out int outUserId) ? outUserId : 1;
             var model = new AddressDto { UserId = userId };
-            return View(model);
+
+            return PartialView(model);
         }
 
         [HttpPost]
@@ -31,7 +33,7 @@ namespace ECommerce.Web.Controllers
             {
                 ViewBag.ReturnUrl = returnUrl;
                 ViewBag.Cities = await _userService.GetAllCitiesAsync();
-                return View(model);
+                return PartialView(model);
             }
 
             try
@@ -40,18 +42,16 @@ namespace ECommerce.Web.Controllers
                 var userId = int.TryParse(domainUserIdClaim, out int outUserId) ? outUserId : 1;
                 model.UserId = userId;
                 await _userService.AddUserAddress(userId, model);
-                TempData["SuccessMessage"] = "New address appended successfully.";
-                if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
-                {
-                    return Redirect(returnUrl);
-                }
-                return RedirectToAction("MyProfile", "Profile");
+                TempData["AlertTitle"] = "Success!";
+                TempData["AlertMessage"] = "New address Added successfully.";
+                TempData["AlertType"] = "success";
+                return Json(new { success = true, message = "New address appended successfully." });
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = ex.Message;
+                ModelState.AddModelError(string.Empty, ex.Message);
                 ViewBag.Cities = await _userService.GetAllCitiesAsync();
-                return View(model);
+                return PartialView(model);
             }
         }
 
@@ -65,7 +65,8 @@ namespace ECommerce.Web.Controllers
             if (address == null) return NotFound();
 
             ViewBag.Cities = await _userService.GetAllCitiesAsync();
-            return View(address);
+
+            return PartialView(address);
         }
 
         [HttpPost]
@@ -74,7 +75,7 @@ namespace ECommerce.Web.Controllers
             if (!ModelState.IsValid)
             {
                 ViewBag.Cities = await _userService.GetAllCitiesAsync();
-                return View(model);
+                return PartialView( model);
             }
 
             try
@@ -83,19 +84,21 @@ namespace ECommerce.Web.Controllers
                 var userId = int.TryParse(domainUserIdClaim, out int outUserId) ? outUserId : 1;
                 model.UserId = userId;
                 await _userService.UpdateUserAddress(userId, model);
-                TempData["SuccessMessage"] = "Address updated successfully.";
-                return RedirectToAction("MyProfile", "Profile");
+                TempData["AlertTitle"] = "Success!";
+                TempData["AlertMessage"] = "Address updated successfully.";
+                TempData["AlertType"] = "success";
+                return Json(new { success = true, message = "Address updated successfully." });
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = ex.Message;
+                ModelState.AddModelError(string.Empty, ex.Message);
                 ViewBag.Cities = await _userService.GetAllCitiesAsync();
-                return View(model);
+                return PartialView(model);
             }
         }
 
         [HttpPost]
-        public async Task<IActionResult> Delete(int userId , int addressId)
+        public async Task<IActionResult> Delete(int userId, int addressId)
         {
             try
             {
@@ -106,7 +109,7 @@ namespace ECommerce.Web.Controllers
             {
                 TempData["ErrorMessage"] = ex.Message;
             }
-            return RedirectToAction("MyProfile", "Profile");
+            return RedirectToAction("MyProfile", "Profile", new { activeTab = "addresses" });
         }
     }
 }

@@ -162,4 +162,25 @@
   <data name="ThDatePlaced" xml:space="preserve">
     <value>تاريخ الطلب</value>
   </data>
+  <data name="DtSearch" xml:space="preserve">
+    <value>بحث:</value>
+  </data>
+  <data name="DtInfo" xml:space="preserve">
+    <value>عرض START إلى END من أصل TOTAL مدخلات</value>
+  </data>
+  <data name="DtLengthMenu" xml:space="preserve">
+    <value>عرض MENU مدخلات</value>
+  </data>
+  <data name="DtFirst" xml:space="preserve">
+    <value>الأول</value>
+  </data>
+  <data name="DtNext" xml:space="preserve">
+    <value>التالي</value>
+  </data>
+  <data name="DtLast" xml:space="preserve">
+    <value>الأخير</value>
+  </data>
+  <data name="DtPrevious" xml:space="preserve">
+    <value>السابق</value>
+  </data>
 </root>

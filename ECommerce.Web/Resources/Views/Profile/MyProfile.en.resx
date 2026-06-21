@@ -132,6 +132,9 @@
   <data name="ActiveAccount" xml:space="preserve">
     <value>Active Account</value>
   </data>
+  <data name="NotActiveAccount" xml:space="preserve">
+    <value>Not Active Account</value>
+  </data>
   <data name="PersonalIdentity" xml:space="preserve">
     <value>Personal Identity</value>
   </data>

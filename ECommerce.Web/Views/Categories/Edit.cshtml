@@ -1,61 +1,66 @@
 ﻿@model ECommerce.Application.DTOs.Category.UpdateCategoryDto
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
 
 @{
-    Layout = "_Layout";
+    Layout = null;
+    var isRtl = System.Globalization.CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
 }
 
-<div class="container mt-4" style="max-width: 600px;">
-    <h2 class="mb-4 fw-bold text-dark">Edit Category</h2>
+<form id="EditCategoryForm" asp-action="Edit" method="post" enctype="multipart/form-data" dir="@(isRtl ? "rtl" : "ltr")">
+    <div class="modal-header">
+        <h5 class="modal-title fw-bold text-dark">@Localizer["EditCategoryTitle"]</h5>
+        <button type="button" class="btn-close @(isRtl ? "ms-0 me-auto" : "")" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
 
-    <form asp-action="Edit" method="post" enctype="multipart/form-data" class="shadow-sm p-4 rounded-3 bg-white border">
+    <div class="modal-body">
         <input type="hidden" asp-for="Id" />
-
         <input type="hidden" asp-for="ImageUrl" />
 
         <div class="mb-3">
-            <label asp-for="NameAr" class="form-label fw-bold">Arabic Name <span class="text-danger">*</span></label>
-            <input asp-for="NameAr" class="form-control" />
+            <label asp-for="NameAr" class="form-label fw-bold">@Localizer["ArabicNameLabel"] <span class="text-danger">*</span></label>
+            <input asp-for="NameAr" class="form-control text-end" placeholder="@Localizer["ArabicNamePlaceholder"]" />
             <span asp-validation-for="NameAr" class="text-danger small"></span>
         </div>
 
         <div class="mb-3">
-            <label asp-for="NameEn" class="form-label fw-bold">English Name <span class="text-danger">*</span></label>
-            <input asp-for="NameEn" class="form-control" />
+            <label asp-for="NameEn" class="form-label fw-bold">@Localizer["EnglishNameLabel"] <span class="text-danger">*</span></label>
+            <input asp-for="NameEn" class="form-control" placeholder="@Localizer["EnglishNamePlaceholder"]" />
             <span asp-validation-for="NameEn" class="text-danger small"></span>
         </div>
 
         <div class="mb-3">
-            <label asp-for="ImageFile" class="form-label fw-bold">Category Image</label>
+            <label asp-for="ImageFile" class="form-label fw-bold">@Localizer["CategoryImageLabel"]</label>
 
             @if (!string.IsNullOrEmpty(Model.ImageUrl))
             {
                 <div class="mb-2">
-                    <small class="text-muted d-block mb-1">Current Image:</small>
-                    <img src="@Model.ImageUrl" width="100" height="70" style="object-fit: cover;" class="img-thumbnail rounded shadow-sm" alt="Current Category Image" />
+                    <small class="text-muted d-block mb-1">@Localizer["CurrentImageLabel"]</small>
+                    <img src="@Model.ImageUrl" width="100" height="70" style="object-fit: cover;" class="img-thumbnail rounded shadow-sm" />
                 </div>
             }
 
             <input asp-for="ImageFile" type="file" class="form-control" accept="image/*" />
             <span asp-validation-for="ImageFile" class="text-danger small"></span>
-            <div class="form-text small text-muted">Leave empty to keep the current image.</div>
+            <div class="form-text small text-muted">@Localizer["ImageHelpText"]</div>
         </div>
 
         <div class="mb-3">
-            <label asp-for="ParentCategoryId" class="form-label fw-bold">Parent Category</label>
+            <label asp-for="ParentCategoryId" class="form-label fw-bold">@Localizer["ParentCategoryLabel"]</label>
             <select asp-for="ParentCategoryId" asp-items="ViewBag.ParentCategories" class="form-select">
-                <option value="">-- No Main Category --</option>
+                <option value="">@Localizer["NoMainCategoryOption"]</option>
             </select>
             <span asp-validation-for="ParentCategoryId" class="text-danger small"></span>
         </div>
 
-        <div class="form-check mb-4">
-            <input asp-for="IsActive" class="form-check-input" type="checkbox" />
-            <label asp-for="IsActive" class="form-check-label fw-semibold">Active</label>
+        <div class="mb-2 d-flex align-items-center gap-2">
+            <input asp-for="IsActive" class="form-check-input m-0 cursor-pointer" type="checkbox" />
+            <label asp-for="IsActive" class="form-check-label fw-semibold cursor-pointer">@Localizer["IsActiveLabel"]</label>
         </div>
+    </div>
 
-        <div class="d-flex gap-2">
-            <button type="submit" class="btn btn-warning px-4 text-white fw-medium shadow-sm">Save Changes</button>
-            <a asp-action="Index" class="btn btn-light border px-4 fw-medium shadow-sm">Cancel</a>
-        </div>
-    </form>
-</div>
+    <div class="modal-footer @(isRtl ? "justify-content-start" : "")">
+        <button type="button" class="btn btn-light border px-4" data-bs-dismiss="modal">@Localizer["CancelButton"]</button>
+        <button type="submit" class="btn btn-warning px-4 text-white fw-medium shadow-sm">@Localizer["SaveChangesButton"]</button>
+    </div>
+</form>

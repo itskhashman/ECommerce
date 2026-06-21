@@ -25,22 +25,20 @@ public class UsersController : Controller
         return View(users);
     }
 
-    [HttpGet("Manage/Users/Create")]
+    [HttpGet]
     [Authorize(Roles = "Admin")]
-
     public IActionResult Create()
     {
-        return View(new CreateUserDto());
+        return PartialView();
     }
 
-    [HttpPost("Manage/Users/Create")]
+    [HttpPost]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Create(CreateUserDto model)
     {
         if (!ModelState.IsValid)
         {
-            TempData["ErrorMessage"] = "Validation failed. Please correct the highlighted errors.";
-            return View(model);
+            return PartialView( model);
         }
 
         try
@@ -61,21 +59,18 @@ public class UsersController : Controller
 
             if (success)
             {
-                TempData["SuccessMessage"] = "User was added successfully!";
-                return RedirectToAction("Manage");
+                return Json(new { success = true, message = "User was added successfully!" });
             }
 
-            TempData["ErrorMessage"] = "Registration rejected by identity rules.";
+            return Json(new { success = false, message = "Registration rejected by identity rules." });
         }
         catch (Exception ex)
         {
-            TempData["ErrorMessage"] = $"An error occurred: {ex.Message}";
+            return Json(new { success = false, message = $"An error occurred: {ex.Message}" });
         }
-
-        return View(model);
     }
 
-    [HttpGet("Manage/Users/Edit/{id}")]
+    [HttpGet]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Edit(int id)
     {
@@ -102,31 +97,27 @@ public class UsersController : Controller
             IsEmailVerified = selectedUser.IsEmailVerified
         };
 
-        return View(model);
+        return PartialView(model);
     }
 
-    [HttpPost("Manage/Users/Edit")]
+    [HttpPost]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Edit(UpdateUserDto model)
     {
         if (!ModelState.IsValid)
         {
-            TempData["ErrorMessage"] = "Modifications failed validation rules.";
-            return View(model); 
+            return PartialView(model);
         }
 
         try
         {
             await _userService.UpdateUserInfo(model);
-            TempData["SuccessMessage"] = "User information updated successfully!";
-            return RedirectToAction("Manage");
+            return Json(new { success = true, message = "User information updated successfully!" });
         }
         catch (Exception ex)
         {
-            TempData["ErrorMessage"] = $"Failed to update: {ex.Message}";
+            return Json(new { success = false, message = $"Failed to update: {ex.Message}" });
         }
-
-        return View(model);
     }
 
     [HttpPost("Manage/Users/Delete/{id}")]
@@ -136,21 +127,15 @@ public class UsersController : Controller
         try
         {
             var success = await _identityService.DeleteAsync(id);
-
             if (success)
             {
-                TempData["SuccessMessage"] = "User account was deactivated and locked out successfully.";
+                return Json(new { success = true, message = "User account was modified successfully." });
             }
-            else
-            {
-                TempData["ErrorMessage"] = "Could not locate the targeted user system record.";
-            }
+            return Json(new { success = false, message = "Could not locate the targeted user record." });
         }
         catch (Exception ex)
         {
-            TempData["ErrorMessage"] = $"An error occurred during deactivation: {ex.Message}";
+            return Json(new { success = false, message = $"An error occurred: {ex.Message}" });
         }
-
-        return RedirectToAction("Manage");
     }
 }

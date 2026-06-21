@@ -16,7 +16,7 @@ namespace ECommerce.Web.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> MyProfile()
+        public async Task<IActionResult> MyProfile(string activeTab = null)
         {
             var domainUserIdClaim = User.FindFirst("DomainUserId")?.Value;
             var userId = int.TryParse(domainUserIdClaim, out int outUserId) ? outUserId : 1;
@@ -24,7 +24,7 @@ namespace ECommerce.Web.Controllers
 
             ViewBag.Cities = await _userService.GetAllCitiesAsync();
             ViewBag.Countries = await _userService.GetAllCountriesAsync();
-
+            ViewData["ActiveTab"] = activeTab;
             return View(model);
         }
         [HttpGet]
@@ -52,7 +52,7 @@ namespace ECommerce.Web.Controllers
                 RoleId = user?.UserRoles?.FirstOrDefault()?.Id
             };
 
-            return View(model);
+            return PartialView(model);
         }
         [HttpPost]
         [Authorize(Roles = "Customer")]
@@ -74,18 +74,21 @@ namespace ECommerce.Web.Controllers
 
             if (!TryValidateModel(model))
             {
-                return View(model);
+                return PartialView(model);
             }
 
             try
             {
                 await _userService.UpdateUserInfo(model);
-                return RedirectToAction("MyProfile");
+                TempData["AlertTitle"] = "Success!";
+                TempData["AlertMessage"] = "Your profile information has been updated successfully.";
+                TempData["AlertType"] = "success";
+                return Json(new { success = true, message = "Product Info Saved successfully!" });
             }
             catch (Exception ex)
             {
                 ModelState.AddModelError(string.Empty, $"Failed to process profile changes: {ex.Message}");
-                return View(model);
+                return PartialView(model);
             }
         }
     }

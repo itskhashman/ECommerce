@@ -10,6 +10,15 @@
 
 <div class="container py-4" dir="@(isArabic ? "rtl" : "ltr")">
 
+    <div class="row mb-3">
+        <div class="col-12 d-flex justify-content-end">
+            <a asp-controller="Orders" asp-action="Index" class="btn btn-success px-4 shadow-sm fw-medium gap-2">
+                <i class="bi @(isArabic ? "bi-arrow-right" : "bi-arrow-left")"></i>
+                <span>@Localizer["BackToOrdersButton"]</span>
+            </a>
+        </div>
+    </div>
+
     <div class="row mb-4">
         <div class="col-12">
             <div class="card p-4 shadow-sm border-0 bg-white">
@@ -44,7 +53,7 @@
                         <div class="flex-fill position-relative">
                             <div class="position-absolute start-0 w-100"
                                  style="height: 4px; top: 18px; @(isArabic ? "right: -50% !important;" : "left: -50% !important;") width: 100%; z-index: 1;
-                                             background-color: @(currentStatus >= 2 ? "#198754" : "#e9ecef");">
+                                                     background-color: @(currentStatus >= 2 ? "#198754" : "#e9ecef");">
                             </div>
 
                             <div class="d-flex flex-column align-items-center">
@@ -59,7 +68,7 @@
                         <div class="flex-fill position-relative">
                             <div class="position-absolute start-0 w-100"
                                  style="height: 4px; top: 18px; @(isArabic ? "right: -50% !important;" : "left: -50% !important;") width: 100%; z-index: 1;
-                                             background-color: @(currentStatus >= 3 ? "#198754" : "#e9ecef");">
+                                                     background-color: @(currentStatus >= 3 ? "#198754" : "#e9ecef");">
                             </div>
 
                             <div class="d-flex flex-column align-items-center">
@@ -74,7 +83,7 @@
                         <div class="flex-fill position-relative">
                             <div class="position-absolute start-0 w-100"
                                  style="height: 4px; top: 18px; @(isArabic ? "right: -50% !important;" : "left: -50% !important;") width: 100%; z-index: 1;
-                                             background-color: @(currentStatus == 4 ? "#198754" : "#e9ecef");">
+                                                     background-color: @(currentStatus == 4 ? "#198754" : "#e9ecef");">
                             </div>
 
                             <div class="d-flex flex-column align-items-center">
@@ -182,7 +191,6 @@
                     <span class="fw-bold text-secondary">@Localizer["TotalPaidLabel"]</span>
                     <h3 class="text-success font-monospace fw-bold mb-0">JOD @Model.TotalAmount.ToString("N2")</h3>
                 </div>
-
 
             </div>
         </div>

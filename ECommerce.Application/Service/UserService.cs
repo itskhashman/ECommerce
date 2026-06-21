@@ -43,7 +43,11 @@ namespace ECommerce.Application.Service
         {
             return await _userRepository.GetUserRoleAsync(userId);
         }
-
+        public async Task<UserDto?> GetUserByIdAsync(int userId)
+        {
+            var user = await _userRepository.GetUserByIdAsync(userId);
+            return _mapper.Map<UserDto>(user);
+        }
         public async Task<UserDto?> GetUserWithAddressesAsync(int userId)
         {
             var user = await _userRepository.GetUserWithAddressesAsync(userId);

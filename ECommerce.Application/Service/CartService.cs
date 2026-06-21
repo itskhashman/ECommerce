@@ -27,13 +27,14 @@ namespace ECommerce.Application.Service
         }
         public async Task<CartDto> AddItemToCartAsync(int userId, int cartId, int skuId, int quantity)
         {
-            var sku = await _productRepository.GetProductBySkuId(skuId);
+            var product = await _productRepository.GetProductBySkuId(skuId);
             var cart = await _cartRepository.GetCartByIdWithItemsAsync(userId);
-            if (sku != null && cart.CartItems.Count > 0)
+            if (product != null && cart != null && cart?.CartItems?.Count > 0)
             {
-                var cartQuantity = cart.CartItems.Where(c => c.SkuId == skuId).FirstOrDefault().Quantity;
-                if (cartQuantity != null)
-                    if (quantity + cartQuantity > sku.Skus.FirstOrDefault()?.Stock)
+                var cartQuantity = cart.CartItems.Where(c => c.SkuId == skuId).FirstOrDefault()?.Quantity;
+                var sku = product?.Skus?.Where(sk => sk.Id == skuId).FirstOrDefault();
+                if (cartQuantity != null && sku != null)
+                    if (quantity + cartQuantity > sku.Stock)
                     {
                         throw new InvalidOperationException("Not enough stock available.");
                     }

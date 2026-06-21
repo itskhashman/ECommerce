@@ -103,8 +103,13 @@ namespace ECommerce.Infrastructure.Identity
             {
                 return false;
             }
+            else if (!domainUser.IsActive)
+            {
+                throw new InvalidOperationException("User Account is Not Active.");
+            }
 
             var identityUser = await _userManager.FindByEmailAsync(email);
+        
             if (identityUser == null)
             {
                 return false;
@@ -122,9 +127,9 @@ namespace ECommerce.Infrastructure.Identity
             return false;
         }
 
-        public async Task LogoutAsync()
-        {
-            await _signInManager.SignOutAsync();
-        }
+public async Task LogoutAsync()
+{
+    await _signInManager.SignOutAsync();
+}
     }
 }

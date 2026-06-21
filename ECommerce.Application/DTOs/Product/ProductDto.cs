@@ -4,6 +4,7 @@ using ECommerce.Application.DTOs.ProductVariant;
 using ECommerce.Application.DTOs.ProductVariant.NestedVariant;
 using ECommerce.Application.DTOs.ProductVariant.SimpleVariant;
 using ECommerce.Application.DTOs.Sku;
+using ECommerce.Application.DTOs.User;
 using System.ComponentModel.DataAnnotations;
 
 namespace ECommerce.Application.DTOs.Products
@@ -13,6 +14,7 @@ namespace ECommerce.Application.DTOs.Products
         public int CategoryId { get; set; }
         public string? CategoryNameEn { get; set; }
         public string? CategoryNameAr { get; set; }
+        public UserDto? User { get; set; }
 
         [Required]
         [MaxLength(30)]

@@ -25,10 +25,10 @@ namespace ECommerce.Infrastructure.Repository
         public async Task<IEnumerable<User?>> GetAllUsersAsync()
         {
             return await _context.Users
-                .Where(u => !u.IsDeleted )
-                .Include(u => u.UserRoles)   
+                .Where(u => !u.IsDeleted)
+                .Include(u => u.UserRoles)
                     .ThenInclude(ur => ur.Role)
-                .ToListAsync(); 
+                .ToListAsync();
         }
         public async Task<User?> GetUserByEmailAsync(string email)
         {
@@ -53,6 +53,10 @@ namespace ECommerce.Infrastructure.Repository
                 .Where(ur => ur.User.Id == userId)
                 .Select(ur => ur.Role.NameEn)
                 .FirstOrDefaultAsync();
+        }
+        public async Task<User?> GetUserByIdAsync(int userId)
+        {
+            return await _context.Users.Where(u => u.Id == userId).FirstOrDefaultAsync();
         }
         public async Task<User?> GetUserWithAddressesAsync(int userId)
         {
@@ -204,7 +208,9 @@ namespace ECommerce.Infrastructure.Repository
         }
         public async Task<IEnumerable<City>> GetAllCitiesAsync()
         {
-            return await _context.Cities.ToListAsync();
+            return await _context.Cities
+                .Include(c => c.Country)
+                .ToListAsync();
         }
         public async Task<IEnumerable<Country>> GetAllCountriesAsync()
         {
