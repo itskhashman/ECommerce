@@ -57,6 +57,13 @@ namespace ECommerce.Infrastructure.Repository
                 .Where(c => !c.IsDeleted && c.IsActive && c.ParentCategoryId == mainCategoryId)
                 .ToListAsync();
         }
+        public async Task<bool> ExistsByNameAsync(string nameEn, string nameAr, int? excludeId = null)
+        {
+            return await _context.Categories
+                .AnyAsync(c => (!excludeId.HasValue || c.Id != excludeId.Value) &&
+                               (c.NameEn.ToLower() == nameEn.ToLower() ||
+                                c.NameAr == nameAr));
+        }
 
     }
 }

@@ -25,6 +25,7 @@ namespace ECommerce.Domain.Entities.Products
         [ForeignKey("DiscountType")]
         public int? DiscountTypeId { get; set; }
         public DiscountType? DiscountType { get; set; }
+        [Range(0, double.MaxValue)]
         public decimal? DiscountAmount { get; set; }
         public bool IsActive { get; set; } = true;
         [Required]

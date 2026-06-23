@@ -1,6 +1,5 @@
 ﻿
 
-using ECommerce.Application.DTOs.User;
 
 namespace ECommerce.Application.Interface.Service
 {
@@ -14,6 +13,7 @@ namespace ECommerce.Application.Interface.Service
         public Task<bool> DeleteAsync(int userId);
         public Task<bool> LoginAsync(string email, string password, bool rememberMe);
         public Task LogoutAsync();
+        public Task<bool> IsInRoleByEmailAsync(string email, string roleName);
 
     }
 }

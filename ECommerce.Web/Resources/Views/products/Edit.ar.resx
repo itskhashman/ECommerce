@@ -195,4 +195,7 @@
   <data name="SimpleStructureOption" xml:space="preserve">
     <value>هيكلة بسيطة</value>
   </data>
+  <data name="VariantConfigModeLabel" xml:space="preserve">
+    <value>نمط هيكلة الخصائص المتغيرة</value>
+  </data>
 </root>

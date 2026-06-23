@@ -27,19 +27,69 @@ namespace ECommerce.Application.Service
         }
         public async Task<CartDto> AddItemToCartAsync(int userId, int cartId, int skuId, int quantity)
         {
-            var product = await _productRepository.GetProductBySkuId(skuId);
-            var cart = await _cartRepository.GetCartByIdWithItemsAsync(userId);
-            if (product != null && cart != null && cart?.CartItems?.Count > 0)
+            if (quantity <= 0)
             {
-                var cartQuantity = cart.CartItems.Where(c => c.SkuId == skuId).FirstOrDefault()?.Quantity;
-                var sku = product?.Skus?.Where(sk => sk.Id == skuId).FirstOrDefault();
-                if (cartQuantity != null && sku != null)
-                    if (quantity + cartQuantity > sku.Stock)
-                    {
-                        throw new InvalidOperationException("Not enough stock available.");
-                    }
+                throw new ArgumentException("Quantity to add must be greater than zero.");
             }
+
+            var product = await _productRepository.GetProductBySkuId(skuId);
+            if (product == null)
+            {
+                throw new KeyNotFoundException("Product associated with this SKU could not be found.");
+            }
+
+
+            var sku = product.Skus?.FirstOrDefault(sk => sk.Id == skuId);
+
+            if (sku == null)
+            {
+                throw new KeyNotFoundException("The requested product variation (SKU) does not exist.");
+
+            }
+            var cart = await _cartRepository.GetCartByIdWithItemsAsync(userId);
+
+            if (cart == null)
+            {
+                throw new KeyNotFoundException("Cart not found for the specified user.");
+            }
+            var existingCartItem = cart.CartItems?.FirstOrDefault(c => c.SkuId == skuId);
+            int existingQuantity = existingCartItem?.Quantity ?? 0;
+            int targetQuantity = existingQuantity + quantity;
+
+            if (targetQuantity > sku.Stock)
+            {
+                throw new InvalidOperationException($"Not enough stock available. Remaining stock: {sku.Stock}.");
+            }
+
             cart = await _cartRepository.AddItemToCartAsync(cartId, skuId, quantity);
+            return _mapper.Map<CartDto>(cart);
+        }
+
+        public async Task<CartDto> UpdateCartItemQuantityAsync(int cartId, int skuId, int quantity)
+        {
+            if (quantity <= 0)
+            {
+                throw new ArgumentException("Quantity must be greater than zero. Use remove to clear item.");
+            }
+
+            var product = await _productRepository.GetProductBySkuId(skuId);
+            if (product == null)
+            {
+                throw new KeyNotFoundException("Product associated with this SKU could not be found.");
+            }
+
+            var sku = product.Skus?.FirstOrDefault(sk => sk.Id == skuId);
+            if (sku == null)
+            {
+                throw new KeyNotFoundException("The requested product variation (SKU) does not exist.");
+            }
+
+            if (quantity > sku.Stock)
+            {
+                throw new InvalidOperationException($"Cannot update quantity. Only {sku.Stock} items are available in stock.");
+            }
+
+            var cart = await _cartRepository.UpdateCartItemQuantityAsync(cartId, skuId, quantity);
             return _mapper.Map<CartDto>(cart);
         }
         public async Task<CartDto?> GetCartByUserIdAsync(int userId)
@@ -54,11 +104,6 @@ namespace ECommerce.Application.Service
         public async Task<CartDto> RemoveItemFromCartAsync(int cartId, int skuId)
         {
             var cart = await _cartRepository.RemoveItemFromCartAsync(cartId, skuId);
-            return _mapper.Map<CartDto>(cart);
-        }
-        public async Task<CartDto> UpdateCartItemQuantityAsync(int cartId, int skuId, int quantity)
-        {
-            var cart = await _cartRepository.UpdateCartItemQuantityAsync(cartId, skuId, quantity);
             return _mapper.Map<CartDto>(cart);
         }
         public async Task ClearCartAsync(int cartId)

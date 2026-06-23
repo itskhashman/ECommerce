@@ -12,7 +12,6 @@ namespace ECommerce.Application.Interfaces.services
         Task<IEnumerable<CategoryDto>?> GetAllSubCategoriesAsync();
         Task<IEnumerable<CategoryDto>?> GetSubCategoriesByMainCategoryIdAsync(int mainCategoryId);
         Task<CategoryDto?> GetByIdAsync(int id);
-
         Task<CategoryDto> CreateAsync(CreateCategoryDto dto);
 
         Task<CategoryDto> UpdateAsync(UpdateCategoryDto dto);

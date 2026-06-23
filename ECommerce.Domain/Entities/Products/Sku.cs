@@ -14,8 +14,10 @@ namespace ECommerce.Domain.Entities.Products
         [Column(TypeName = "varchar")]
         public string SkuCode { get; set; } = null!;
         [Required]
+        [Range(0.01, (double)decimal.MaxValue)]
         public decimal Price { get; set; }
         [Required]
+        [Range(1, int.MaxValue)]
         public int Stock { get; set; }
         [Required]
         public bool IsActive { get; set; } = true;

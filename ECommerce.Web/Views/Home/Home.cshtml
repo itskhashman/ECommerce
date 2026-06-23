@@ -87,9 +87,8 @@
                 <div class="d-flex flex-wrap justify-content-start align-items-top gap-4 py-2">
                     @if (Model.Categories != null)
                     {
-                        foreach (var Category in Model.Categories)
+                        @foreach (var Category in Model.Categories)
                         {
-                            var categoryImg = string.IsNullOrEmpty(Category.ImageUrl) ? $"/images/categories/{Category.Id}.jpg" : Category.ImageUrl;
                             var localizedCategoryName = isRtl ? Category.NameAr : Category.NameEn;
 
                             <a asp-controller="Search"
@@ -102,10 +101,20 @@
                                      style="width: 90px; height: 90px; overflow: hidden; transition: transform 0.2s ease;"
                                      onmouseover="this.style.transform='scale(1.06)'"
                                      onmouseout="this.style.transform='scale(1)'">
-                                    <img src="@categoryImg"
-                                         onerror="this.onerror=null; this.src='/images/placeholder.jpg';"
-                                         class="w-100 h-100 object-fit-cover rounded-circle"
-                                         alt="@localizedCategoryName" />
+
+                                    @if (!string.IsNullOrEmpty(Category.ImageUrl))
+                                    {
+                                        <img src="@Category.ImageUrl"
+                                             class="w-100 h-100 object-fit-cover rounded-circle"
+                                             alt="@localizedCategoryName" />
+                                    }
+                                    else
+                                    {
+                                        <div class="w-100 h-100 bg-light text-muted d-flex align-items-center justify-content-center" style="font-size: 1.5rem;">
+                                            <i class="bi bi-image text-black-50"></i>
+                                        </div>
+                                    }
+
                                 </div>
 
                                 <span class="mt-2 text-dark text-center text-wrap fw-semibold line-clamp-2"
@@ -197,10 +206,19 @@
                                     var hasDiscount = product.DiscountTypeId.HasValue && product.DiscountAmount > 0;
                                 }
 
-                                <img src="@(string.IsNullOrEmpty(mainImg) ? "/images/placeholder.jpg" : mainImg)"
-                                     class="img-fluid rounded"
-                                     style="max-height: 100%; object-fit: contain;"
-                                     alt="@localizedProductName" />
+                                @if (!string.IsNullOrEmpty(mainImg))
+                                {
+                                    <img src="@mainImg"
+                                         class="img-fluid rounded"
+                                         style="max-height: 100%; object-fit: contain;"
+                                         alt="@localizedProductName" />
+                                }
+                                else
+                                {
+                                    <div class="w-100 h-100 text-muted d-flex flex-column align-items-center justify-content-center" style="opacity: 0.6;">
+                                        <i class="bi bi-image" style="font-size: 2.5rem;"></i>
+                                    </div>
+                                }
 
                                 @if (hasDiscount)
                                 {

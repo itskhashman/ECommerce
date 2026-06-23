@@ -81,9 +81,9 @@ namespace ECommerce.Web.Controllers
             {
                 await _userService.UpdateUserInfo(model);
                 TempData["AlertTitle"] = "Success!";
-                TempData["AlertMessage"] = "Your profile information has been updated successfully.";
+                TempData["AlertMessage"] = "Your profile information has been updated successfully";
                 TempData["AlertType"] = "success";
-                return Json(new { success = true, message = "Product Info Saved successfully!" });
+                return Json(new { success = true, message = "Your profile information has been updated successfully!" });
             }
             catch (Exception ex)
             {

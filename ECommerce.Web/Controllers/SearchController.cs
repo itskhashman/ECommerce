@@ -20,9 +20,18 @@ public class SearchController : Controller
         _wishlistService = wishlistService;
     }
 
-    [HttpGet]
+    [HttpGet("Search")]
+    [AllowAnonymous]
     public async Task<IActionResult> Search(SearchViewModel viewModel)
     {
+        if (User.Identity != null && User.Identity.IsAuthenticated && User.IsInRole("Admin"))
+        {
+            TempData["AlertTitle"] = "Access Denied";
+            TempData["AlertMessage"] = "Administrators cannot access the client storefront pages.";
+            TempData["AlertType"] = "warning";
+
+            return RedirectToAction("Dashboard", "Home");
+        }
         var results = await _searchService.GetSearchedProductAsync(
             viewModel.SearchString,
             viewModel.CategoryId,

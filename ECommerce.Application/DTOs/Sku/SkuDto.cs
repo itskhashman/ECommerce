@@ -12,10 +12,11 @@ namespace ECommerce.Application.DTOs.Sku
         [MaxLength(50)]
         public string SkuCode { get; set; } = null!;
         [Required]
+        [Range(0, double.MaxValue, ErrorMessage = "Price must be greater than 0.")]
         public decimal Price { get; set; }
         [Required]
+        [Range(1, int.MaxValue, ErrorMessage = "Stock must be greater than 0.")]
         public int Stock { get; set; }
-        [Required]
         public bool IsActive { get; set; } = true;
         public decimal? Weight { get; set; }
         public int? LowStockThreshold { get; set; }

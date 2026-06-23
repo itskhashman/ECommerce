@@ -11,10 +11,10 @@ namespace ECommerce.Application.DTOs.Products
     public class UpdateProductDto : BaseDto
     {
 
-        [Required(ErrorMessage = "Please select a main category")]
+        [Range(1, int.MaxValue, ErrorMessage = "Please select a main category")]
         public int MainCategoryId { get; set; }
 
-        [Required(ErrorMessage = "Please select a subcategory")]
+        [Range(1, int.MaxValue, ErrorMessage = "Please select a subcategory")]
         public int CategoryId { get; set; }
 
         [RegularExpression(@"^[\u0600-\u06FF\x20-\x40\x5B-\x60\x7B-\x7E]+$", ErrorMessage = "The Name Should contain Arabic letters, numbers, and symbols only")]

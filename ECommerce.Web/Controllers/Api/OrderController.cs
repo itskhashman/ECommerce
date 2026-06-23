@@ -16,12 +16,12 @@ namespace ECommerce.Web.Controllers.Api
         }
 
       
-        [HttpPost("Edit/{userId:int}")]
-        public async Task<IActionResult> EditOrder([FromRoute] int userId, [FromBody] int orderStatusId)
+        [HttpPost("Edit/{orderId:int}")]
+        public async Task<IActionResult> EditOrder([FromRoute] int orderId, [FromBody] int orderStatusId)
         {
             try
             {
-                await _orderService.UpdateOrderAsync(userId ,orderStatusId);
+                await _orderService.UpdateOrderAsync(orderId ,orderStatusId);
 
                 return Ok(new { success = true, message = "Order updated successfully!" });
             }

@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace ECommerce.Infrastructure.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20260513114849_AddUsersRolesTableAndRenameTables")]
-    partial class AddUsersRolesTableAndRenameTables
+    [Migration("20260622073406_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -81,6 +81,12 @@ namespace ECommerce.Infrastructure.Migrations
 
                     b.HasIndex("ModifiedBy");
 
+                    b.HasIndex("NameAr")
+                        .IsUnique();
+
+                    b.HasIndex("NameEn")
+                        .IsUnique();
+
                     b.HasIndex("ParentCategoryId");
 
                     b.ToTable("Categories");
@@ -145,8 +151,8 @@ namespace ECommerce.Infrastructure.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedBy = 0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = 1,
                             IsDeleted = false,
                             NameAr = "نسبة مئوية",
                             NameEn = "Percentage"
@@ -154,8 +160,8 @@ namespace ECommerce.Infrastructure.Migrations
                         new
                         {
                             Id = 2,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedBy = 0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = 1,
                             IsDeleted = false,
                             NameAr = "مبلغ ثابت",
                             NameEn = "Fixed Amount"
@@ -200,6 +206,9 @@ namespace ECommerce.Infrastructure.Migrations
                     b.Property<int?>("DiscountTypeId")
                         .HasColumnType("int");
 
+                    b.Property<bool>("HasNestedVariants")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
@@ -231,6 +240,10 @@ namespace ECommerce.Infrastructure.Migrations
                     b.HasIndex("DeletedBy");
 
                     b.HasIndex("DiscountTypeId");
+
+                    b.HasIndex("IsActive");
+
+                    b.HasIndex("IsDeleted");
 
                     b.HasIndex("ModifiedBy");
 
@@ -289,6 +302,8 @@ namespace ECommerce.Infrastructure.Migrations
 
                     b.HasIndex("DeletedBy");
 
+                    b.HasIndex("IsMain");
+
                     b.HasIndex("ModifiedBy");
 
                     b.HasIndex("ProductId");
@@ -317,6 +332,9 @@ namespace ECommerce.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsMainVariant")
                         .HasColumnType("bit");
 
                     b.Property<DateTime?>("ModifiedAt")
@@ -445,9 +463,6 @@ namespace ECommerce.Infrastructure.Migrations
                     b.Property<int?>("ModifiedBy")
                         .HasColumnType("int");
 
-                    b.Property<int?>("ProductVariantId")
-                        .HasColumnType("int");
-
                     b.HasKey("SkuId", "ProductVariantOptionsId");
 
                     b.HasIndex("CreatedBy");
@@ -455,8 +470,6 @@ namespace ECommerce.Infrastructure.Migrations
                     b.HasIndex("DeletedBy");
 
                     b.HasIndex("ModifiedBy");
-
-                    b.HasIndex("ProductVariantId");
 
                     b.HasIndex("ProductVariantOptionsId");
 
@@ -523,9 +536,16 @@ namespace ECommerce.Infrastructure.Migrations
 
                     b.HasIndex("DeletedBy");
 
+                    b.HasIndex("IsActive");
+
                     b.HasIndex("ModifiedBy");
 
                     b.HasIndex("ProductId");
+
+                    b.HasIndex("SkuCode")
+                        .IsUnique();
+
+                    b.HasIndex("Stock");
 
                     b.ToTable("Skus");
                 });
@@ -589,8 +609,8 @@ namespace ECommerce.Infrastructure.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedBy = 0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = 1,
                             IsDeleted = false,
                             NameAr = "قيد الانتظار",
                             NameEn = "Pending"
@@ -598,8 +618,8 @@ namespace ECommerce.Infrastructure.Migrations
                         new
                         {
                             Id = 2,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedBy = 0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = 1,
                             IsDeleted = false,
                             NameAr = "تم التأكيد",
                             NameEn = "Confirmed"
@@ -607,8 +627,8 @@ namespace ECommerce.Infrastructure.Migrations
                         new
                         {
                             Id = 3,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedBy = 0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = 1,
                             IsDeleted = false,
                             NameAr = "تم الشحن",
                             NameEn = "Shipped"
@@ -616,8 +636,8 @@ namespace ECommerce.Infrastructure.Migrations
                         new
                         {
                             Id = 4,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedBy = 0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = 1,
                             IsDeleted = false,
                             NameAr = "تم التسليم",
                             NameEn = "Delivered"
@@ -683,8 +703,8 @@ namespace ECommerce.Infrastructure.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedBy = 0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = 1,
                             IsDeleted = false,
                             NameAr = "بطاقة ائتمان",
                             NameEn = "Credit Card"
@@ -692,8 +712,8 @@ namespace ECommerce.Infrastructure.Migrations
                         new
                         {
                             Id = 2,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedBy = 0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = 1,
                             IsDeleted = false,
                             NameAr = "باي بال",
                             NameEn = "PayPal"
@@ -701,8 +721,8 @@ namespace ECommerce.Infrastructure.Migrations
                         new
                         {
                             Id = 3,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedBy = 0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = 1,
                             IsDeleted = false,
                             NameAr = "الدفع عند الاستلام",
                             NameEn = "Cash on Delivery"
@@ -768,8 +788,8 @@ namespace ECommerce.Infrastructure.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedBy = 0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = 1,
                             IsDeleted = false,
                             NameAr = "قيد الانتظار",
                             NameEn = "Pending"
@@ -777,8 +797,8 @@ namespace ECommerce.Infrastructure.Migrations
                         new
                         {
                             Id = 2,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedBy = 0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = 1,
                             IsDeleted = false,
                             NameAr = "مكتمل",
                             NameEn = "Completed"
@@ -786,8 +806,8 @@ namespace ECommerce.Infrastructure.Migrations
                         new
                         {
                             Id = 3,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedBy = 0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = 1,
                             IsDeleted = false,
                             NameAr = "فشل",
                             NameEn = "Failed"
@@ -866,6 +886,9 @@ namespace ECommerce.Infrastructure.Migrations
                     b.HasIndex("DeletedBy");
 
                     b.HasIndex("ModifiedBy");
+
+                    b.HasIndex("OrderNumber")
+                        .IsUnique();
 
                     b.HasIndex("OrderStatusId");
 
@@ -1014,7 +1037,33 @@ namespace ECommerce.Infrastructure.Migrations
 
                     b.HasIndex("PaymentStatusId");
 
+                    b.HasIndex("TransactionId")
+                        .IsUnique();
+
                     b.ToTable("Payments");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2026, 6, 22, 10, 34, 5, 105, DateTimeKind.Local).AddTicks(3701),
+                            CreatedBy = 1,
+                            IsDeleted = false,
+                            PaidAt = new DateTime(2026, 6, 22, 10, 34, 5, 105, DateTimeKind.Local).AddTicks(3694),
+                            PaymentMethodId = 1,
+                            PaymentStatusId = 2,
+                            TransactionId = "TXN-2026-0001"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTime(2026, 6, 22, 10, 34, 5, 105, DateTimeKind.Local).AddTicks(3705),
+                            CreatedBy = 1,
+                            IsDeleted = false,
+                            PaymentMethodId = 3,
+                            PaymentStatusId = 1,
+                            TransactionId = "TXN-2026-0002"
+                        });
                 });
 
             modelBuilder.Entity("ECommerce.Domain.Entities.Sales.ShippingRate", b =>
@@ -1304,8 +1353,8 @@ namespace ECommerce.Infrastructure.Migrations
                         {
                             Id = 1,
                             CountryId = 3,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedBy = 0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = 1,
                             IsDeleted = false,
                             NameAr = "عمان",
                             NameEn = "Amman"
@@ -1314,8 +1363,8 @@ namespace ECommerce.Infrastructure.Migrations
                         {
                             Id = 2,
                             CountryId = 3,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedBy = 0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = 1,
                             IsDeleted = false,
                             NameAr = "الزرقاء",
                             NameEn = "Zarqa"
@@ -1324,8 +1373,8 @@ namespace ECommerce.Infrastructure.Migrations
                         {
                             Id = 3,
                             CountryId = 3,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedBy = 0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = 1,
                             IsDeleted = false,
                             NameAr = "إربد",
                             NameEn = "Irbid"
@@ -1334,8 +1383,8 @@ namespace ECommerce.Infrastructure.Migrations
                         {
                             Id = 4,
                             CountryId = 3,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedBy = 0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = 1,
                             IsDeleted = false,
                             NameAr = "الرصيفة",
                             NameEn = "Russeifa"
@@ -1344,8 +1393,8 @@ namespace ECommerce.Infrastructure.Migrations
                         {
                             Id = 5,
                             CountryId = 3,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedBy = 0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = 1,
                             IsDeleted = false,
                             NameAr = "صاحب",
                             NameEn = "Sahab"
@@ -1354,8 +1403,8 @@ namespace ECommerce.Infrastructure.Migrations
                         {
                             Id = 6,
                             CountryId = 3,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedBy = 0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = 1,
                             IsDeleted = false,
                             NameAr = "السلط",
                             NameEn = "As-Salt"
@@ -1364,8 +1413,8 @@ namespace ECommerce.Infrastructure.Migrations
                         {
                             Id = 7,
                             CountryId = 3,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedBy = 0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = 1,
                             IsDeleted = false,
                             NameAr = "العقبة",
                             NameEn = "Aqaba"
@@ -1374,8 +1423,8 @@ namespace ECommerce.Infrastructure.Migrations
                         {
                             Id = 8,
                             CountryId = 3,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedBy = 0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = 1,
                             IsDeleted = false,
                             NameAr = "مادبا",
                             NameEn = "Madaba"
@@ -1384,8 +1433,8 @@ namespace ECommerce.Infrastructure.Migrations
                         {
                             Id = 9,
                             CountryId = 3,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedBy = 0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = 1,
                             IsDeleted = false,
                             NameAr = "جرش",
                             NameEn = "Jerash"
@@ -1394,8 +1443,8 @@ namespace ECommerce.Infrastructure.Migrations
                         {
                             Id = 10,
                             CountryId = 3,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedBy = 0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = 1,
                             IsDeleted = false,
                             NameAr = "معان",
                             NameEn = "Ma'an"
@@ -1404,8 +1453,8 @@ namespace ECommerce.Infrastructure.Migrations
                         {
                             Id = 11,
                             CountryId = 3,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedBy = 0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = 1,
                             IsDeleted = false,
                             NameAr = "المفرق",
                             NameEn = "Al-Mafraq"
@@ -1414,8 +1463,8 @@ namespace ECommerce.Infrastructure.Migrations
                         {
                             Id = 12,
                             CountryId = 3,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedBy = 0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = 1,
                             IsDeleted = false,
                             NameAr = "الطفيلة",
                             NameEn = "Tafilah"
@@ -1424,8 +1473,8 @@ namespace ECommerce.Infrastructure.Migrations
                         {
                             Id = 13,
                             CountryId = 3,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedBy = 0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = 1,
                             IsDeleted = false,
                             NameAr = "عجلون",
                             NameEn = "Ajloun"
@@ -1434,8 +1483,8 @@ namespace ECommerce.Infrastructure.Migrations
                         {
                             Id = 14,
                             CountryId = 1,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedBy = 0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = 1,
                             IsDeleted = false,
                             NameAr = "الرياض",
                             NameEn = "Riyadh"
@@ -1444,8 +1493,8 @@ namespace ECommerce.Infrastructure.Migrations
                         {
                             Id = 15,
                             CountryId = 1,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedBy = 0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = 1,
                             IsDeleted = false,
                             NameAr = "جدة",
                             NameEn = "Jeddah"
@@ -1454,8 +1503,8 @@ namespace ECommerce.Infrastructure.Migrations
                         {
                             Id = 16,
                             CountryId = 2,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedBy = 0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = 1,
                             IsDeleted = false,
                             NameAr = "دبي",
                             NameEn = "Dubai"
@@ -1464,8 +1513,8 @@ namespace ECommerce.Infrastructure.Migrations
                         {
                             Id = 17,
                             CountryId = 2,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedBy = 0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = 1,
                             IsDeleted = false,
                             NameAr = "أبو ظبي",
                             NameEn = "Abu Dhabi"
@@ -1531,8 +1580,8 @@ namespace ECommerce.Infrastructure.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedBy = 0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = 1,
                             IsDeleted = false,
                             NameAr = "المملكة العربية السعودية",
                             NameEn = "Saudi Arabia"
@@ -1540,8 +1589,8 @@ namespace ECommerce.Infrastructure.Migrations
                         new
                         {
                             Id = 2,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedBy = 0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = 1,
                             IsDeleted = false,
                             NameAr = "الإمارات العربية المتحدة",
                             NameEn = "United Arab Emirates"
@@ -1549,8 +1598,8 @@ namespace ECommerce.Infrastructure.Migrations
                         new
                         {
                             Id = 3,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedBy = 0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = 1,
                             IsDeleted = false,
                             NameAr = "الأردن",
                             NameEn = "Jordan"
@@ -1616,8 +1665,8 @@ namespace ECommerce.Infrastructure.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedBy = 0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = 1,
                             IsDeleted = false,
                             NameAr = "مشرف",
                             NameEn = "Admin"
@@ -1625,8 +1674,8 @@ namespace ECommerce.Infrastructure.Migrations
                         new
                         {
                             Id = 2,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedBy = 0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = 1,
                             IsDeleted = false,
                             NameAr = "عميل",
                             NameEn = "Customer"
@@ -1722,9 +1771,36 @@ namespace ECommerce.Infrastructure.Migrations
 
                     b.HasIndex("DeletedBy");
 
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.HasIndex("IsActive");
+
+                    b.HasIndex("LastLoginAt");
+
                     b.HasIndex("ModifiedBy");
 
                     b.ToTable("Users");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2026, 6, 22, 10, 34, 5, 105, DateTimeKind.Local).AddTicks(3587),
+                            CreatedBy = 1,
+                            Email = "khashmanomar22@gmail.com",
+                            FirstNameAr = "عمر",
+                            FirstNameEn = "omar",
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsEmailVerified = false,
+                            LastNameAr = "الخشمان",
+                            LastNameEn = "khashman",
+                            MiddleNameAr = "أحمد",
+                            MiddleNameEn = "ahmad",
+                            PasswordHash = "AQAAAAIAAYagAAAAEOMXKtOtFE9fnOt0TmOdTZRQSqRdkXWbpjWYYKlLG/xjltCjLPRq7YnaK20rgZrcqw==",
+                            Phone = "0799732669"
+                        });
                 });
 
             modelBuilder.Entity("ECommerce.Domain.Entities.Users.UsersRoles", b =>
@@ -1745,9 +1821,18 @@ namespace ECommerce.Infrastructure.Migrations
 
                     b.HasIndex("RoleId");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId", "RoleId")
+                        .IsUnique();
 
                     b.ToTable("UsersRoles");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            RoleId = 1,
+                            UserId = 1
+                        });
                 });
 
             modelBuilder.Entity("ECommerce.Domain.Entities.Users.Wishlist", b =>
@@ -1829,7 +1914,7 @@ namespace ECommerce.Infrastructure.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("varchar");
 
-                    b.Property<int>("SkuId")
+                    b.Property<int>("ProductId")
                         .HasColumnType("int");
 
                     b.Property<int>("WishlistId")
@@ -1843,11 +1928,256 @@ namespace ECommerce.Infrastructure.Migrations
 
                     b.HasIndex("ModifiedBy");
 
-                    b.HasIndex("SkuId");
+                    b.HasIndex("ProductId");
 
                     b.HasIndex("WishlistId");
 
                     b.ToTable("WishlistItems");
+                });
+
+            modelBuilder.Entity("ECommerce.Infrastructure.Identity.ApplicationUser", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AccessFailedCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("DomainUserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<bool>("EmailConfirmed")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("LockoutEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTimeOffset?>("LockoutEnd")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("NormalizedEmail")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("NormalizedUserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("PasswordHash")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("PhoneNumberConfirmed")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("SecurityStamp")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("TwoFactorEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("UserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NormalizedEmail")
+                        .HasDatabaseName("EmailIndex");
+
+                    b.HasIndex("NormalizedUserName")
+                        .IsUnique()
+                        .HasDatabaseName("UserNameIndex")
+                        .HasFilter("[NormalizedUserName] IS NOT NULL");
+
+                    b.ToTable("AspNetUsers", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            AccessFailedCount = 0,
+                            ConcurrencyStamp = "177cfe60-a71c-4cff-832d-9e67332797bd",
+                            DomainUserId = 1,
+                            Email = "khashmanomar22@gmail.com",
+                            EmailConfirmed = true,
+                            LockoutEnabled = false,
+                            NormalizedEmail = "KHASHMANOMAR22@GMAIL.COM",
+                            NormalizedUserName = "OMARKHASHMAN",
+                            PasswordHash = "AQAAAAIAAYagAAAAEOMXKtOtFE9fnOt0TmOdTZRQSqRdkXWbpjWYYKlLG/xjltCjLPRq7YnaK20rgZrcqw==",
+                            PhoneNumber = "0799732669",
+                            PhoneNumberConfirmed = true,
+                            SecurityStamp = "2fb88bcb-a62d-4fcf-a768-7ae3efcf1b03",
+                            TwoFactorEnabled = false,
+                            UserName = "omarkhashman"
+                        });
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<int>", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("NormalizedName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NormalizedName")
+                        .IsUnique()
+                        .HasDatabaseName("RoleNameIndex")
+                        .HasFilter("[NormalizedName] IS NOT NULL");
+
+                    b.ToTable("AspNetRoles", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Admin",
+                            NormalizedName = "ADMIN"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Customer",
+                            NormalizedName = "CUSTOMER"
+                        });
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ClaimType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ClaimValue")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("RoleId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RoleId");
+
+                    b.ToTable("AspNetRoleClaims", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<int>", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ClaimType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ClaimValue")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("AspNetUserClaims", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<int>", b =>
+                {
+                    b.Property<string>("LoginProvider")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("ProviderKey")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("ProviderDisplayName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("LoginProvider", "ProviderKey");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("AspNetUserLogins", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<int>", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RoleId")
+                        .HasColumnType("int");
+
+                    b.HasKey("UserId", "RoleId");
+
+                    b.HasIndex("RoleId");
+
+                    b.ToTable("AspNetUserRoles", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            UserId = 1,
+                            RoleId = 1
+                        });
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<int>", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("LoginProvider")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Value")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("UserId", "LoginProvider", "Name");
+
+                    b.ToTable("AspNetUserTokens", (string)null);
                 });
 
             modelBuilder.Entity("Review", b =>
@@ -2124,11 +2454,6 @@ namespace ECommerce.Infrastructure.Migrations
                     b.HasOne("ECommerce.Domain.Entities.Users.User", "Modifier")
                         .WithMany()
                         .HasForeignKey("ModifiedBy")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("ECommerce.Domain.Entities.Products.ProductVariant", null)
-                        .WithMany("SKUJoinOptions")
-                        .HasForeignKey("ProductVariantId")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("ECommerce.Domain.Entities.Products.ProductVariantOptions", "ProductVariantOptions")
@@ -2666,7 +2991,7 @@ namespace ECommerce.Infrastructure.Migrations
                         .IsRequired();
 
                     b.HasOne("ECommerce.Domain.Entities.Users.User", "User")
-                        .WithMany()
+                        .WithMany("UserRoles")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -2727,9 +3052,9 @@ namespace ECommerce.Infrastructure.Migrations
                         .HasForeignKey("ModifiedBy")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("ECommerce.Domain.Entities.Products.Sku", "Sku")
+                    b.HasOne("ECommerce.Domain.Entities.Products.Product", "Product")
                         .WithMany()
-                        .HasForeignKey("SkuId")
+                        .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -2745,9 +3070,60 @@ namespace ECommerce.Infrastructure.Migrations
 
                     b.Navigation("Modifier");
 
-                    b.Navigation("Sku");
+                    b.Navigation("Product");
 
                     b.Navigation("Wishlist");
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<int>", null)
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<int>", b =>
+                {
+                    b.HasOne("ECommerce.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<int>", b =>
+                {
+                    b.HasOne("ECommerce.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<int>", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<int>", null)
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ECommerce.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<int>", b =>
+                {
+                    b.HasOne("ECommerce.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Review", b =>
@@ -2818,8 +3194,6 @@ namespace ECommerce.Infrastructure.Migrations
             modelBuilder.Entity("ECommerce.Domain.Entities.Products.ProductVariant", b =>
                 {
                     b.Navigation("ProductVariantOptions");
-
-                    b.Navigation("SKUJoinOptions");
                 });
 
             modelBuilder.Entity("ECommerce.Domain.Entities.Products.Sku", b =>
@@ -2845,6 +3219,8 @@ namespace ECommerce.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Orders");
+
+                    b.Navigation("UserRoles");
 
                     b.Navigation("Wishlist")
                         .IsRequired();

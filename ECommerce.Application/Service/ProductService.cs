@@ -152,8 +152,7 @@ namespace ECommerce.Application.Service
                     ProductId = mappedProduct.Id,
                     URL = imgDto.URL,
                     IsMain = imgDto.IsMain,
-                    AltText = imgDto.AltText,
-                    CreatedAt = originalImg?.CreatedAt ?? DateTime.UtcNow
+                    AltText = imgDto.AltText
                 });
             }
 

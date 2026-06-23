@@ -55,7 +55,7 @@
                     class="form-select"
                     asp-items="ViewBag.MainCategories"
                     onchange="loadSubCategories(this.value)">
-                <option value="">@Localizer["SelectMainCategoryPlaceholder"]</option>
+                <option value="" selected disabled>@Localizer["SelectMainCategoryPlaceholder"]</option>
             </select>
             <span asp-validation-for="MainCategoryId" class="text-danger"></span>
         </div>
@@ -63,7 +63,7 @@
         <div class="form-group mb-3">
             <label asp-for="CategoryId" class="form-label">@Localizer["SubCategoryLabel"]</label><span class="text-danger">*</span>
             <select asp-for="CategoryId" id="CategoryId" class="form-select" asp-items="ViewBag.SubCategories">
-                <option value="">@Localizer["SelectSubCategoryPlaceholder"]</option>
+                <option value="" selected disabled>@Localizer["SelectSubCategoryPlaceholder"]</option>
             </select>
             <span asp-validation-for="CategoryId" class="text-danger"></span>
         </div>
@@ -79,14 +79,14 @@
             <div class="row g-2">
                 <div class="col-sm-6">
                     <label asp-for="DiscountTypeId" class="form-label small text-muted mb-1">@Localizer["DiscountModeLabel"]</label>
-                    <select asp-for="DiscountTypeId" id="discountTypeSelect" class="form-select form-select-sm" asp-items="ViewBag.DiscountTypes">
+                    <select asp-for="DiscountTypeId" id="discountTypeSelect" class="form-select form-select-sm" asp-items="ViewBag.DiscountTypes" onchange="validateDiscountAmount()">
                         <option value="">@Localizer["NoDiscountOption"]</option>
                     </select>
                 </div>
                 <div class="col-sm-6">
                     <label asp-for="DiscountAmount" class="form-label small text-muted mb-1">@Localizer["DiscountValueLabel"]</label>
-                    <input asp-for="DiscountAmount" id="discountAmountInput" type="number" step="0.01" max="100" class="form-control form-control-sm" placeholder="e.g., 10.00" />
-                    <span asp-validation-for="DiscountAmount" class="text-danger small"></span>
+                    <input asp-for="DiscountAmount" id="discountAmountInput" type="number" step="0.01" class="form-control form-control-sm" placeholder="e.g., 10.00" oninput="validateDiscountAmount()" />
+                    <span asp-validation-for="DiscountAmount" class="text-danger small" id="discountValidationError"></span>
                 </div>
             </div>
         </div>
@@ -135,13 +135,44 @@
 
 <script src="~/js/product-variants.js"></script>
 <script>
-    document.addEventListener("DOMContentLoaded", function () {
+        (function () {
         if (window.ProductVariantsManager) {
             window.ProductVariantsManager.init("simple");
         } else {
-            console.error("Could not load ProductVariantsManager object. Check file paths.");
+            console.error("ProductVariantsManager not found.");
         }
-    });
+
+        var modal = document.querySelector('.modal');
+        if (modal) {
+            modal.addEventListener('hidden.bs.modal', function () {
+                setTimeout(function () {
+                    location.reload();
+                }, 100);
+            });
+        }
+    })();
+
+        
+    function validateDiscountAmount() {
+        const typeSelect = document.getElementById('discountTypeSelect');
+        const amountInput = document.getElementById('discountAmountInput');
+        const errorSpan = document.getElementById('discountValidationError');
+
+        if (typeSelect.value === "1") {
+            amountInput.setAttribute("max", "100");
+
+            if (parseFloat(amountInput.value) > 100) {
+                amountInput.value = 100;
+
+                errorSpan.textContent = "Percentage discount cannot exceed 100%";
+            } else {
+                errorSpan.textContent = "";
+            }
+        } else {
+            amountInput.removeAttribute("max");
+            errorSpan.textContent = "";
+        }
+    }
 
     function clearDiscountFields() {
         const typeSelect = document.getElementById("discountTypeSelect");

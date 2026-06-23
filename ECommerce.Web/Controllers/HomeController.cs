@@ -14,11 +14,15 @@ public class HomeController : Controller
         _homeService = homeService;
         _categoryService = categoryService;
     }
-
+    [AllowAnonymous]
     public async Task<IActionResult> Home()
     {
-        var homeData = await _homeService.GetHomeDataAsync();
+        if (User.Identity != null && User.Identity.IsAuthenticated && User.IsInRole("Admin"))
+        {
+            return RedirectToAction("Dashboard", "Home");
+        }
 
+        var homeData = await _homeService.GetHomeDataAsync();
         return View(homeData);
     }
     [HttpGet("Dashboard")]

@@ -10,6 +10,7 @@ namespace ECommerce.Application.Interface.Repository
         public Task<int> GetTotalCategoriesAsync();
         public Task<IEnumerable<Category>?> GetMainCategoriesAsync();
         public Task<IEnumerable<Category>?> GetSubCategoriesAsync();
+        public Task<bool> ExistsByNameAsync(string nameEn, string nameAr, int? excludeId = null);
         public Task<IEnumerable<Category>?> GetSubCategoriesByMainCategoryIdAsync(int mainCategoryId);
 
     }

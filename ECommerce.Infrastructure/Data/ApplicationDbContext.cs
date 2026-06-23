@@ -1,5 +1,4 @@
-﻿
-using ECommerce.Domain.Entities.Base;
+﻿using ECommerce.Domain.Entities.Base;
 using ECommerce.Domain.Entities.Products;
 using ECommerce.Domain.Entities.Products.Lookups;
 using ECommerce.Domain.Entities.Sales;
@@ -18,7 +17,7 @@ namespace ECommerce.Infrastructure.Data
     {
         private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options 
+        public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             , IHttpContextAccessor httpContextAccessor)
             : base(options)
         {
@@ -29,7 +28,7 @@ namespace ECommerce.Infrastructure.Data
             var domainUserIdString = _httpContextAccessor.HttpContext?
                 .User?.FindFirst("DomainUserId")?.Value;
 
-            int currentUserId = int.TryParse(domainUserIdString, out var id) ? id :1;
+            int currentUserId = int.TryParse(domainUserIdString, out var id) ? id : 1;
 
             var entries = ChangeTracker.Entries<BaseEntity>()
                 .Where(e => e.State == EntityState.Added || e.State == EntityState.Modified);
@@ -110,6 +109,26 @@ namespace ECommerce.Infrastructure.Data
                 relationship.DeleteBehavior = DeleteBehavior.Restrict;
             }
 
+            modelBuilder.Entity<IdentityRole<int>>().HasData(
+                new IdentityRole<int> { Id = 1, Name = "Admin", NormalizedName = "ADMIN" },
+                new IdentityRole<int> { Id = 2, Name = "Customer", NormalizedName = "CUSTOMER" }
+            );
+
+            modelBuilder.Entity<ApplicationUser>().HasData(new ApplicationUser
+            {
+                Id = 1,
+                UserName = "omarkhashman",
+                NormalizedUserName = "OMARKHASHMAN",
+                Email = "khashmanomar22@gmail.com",
+                NormalizedEmail = "KHASHMANOMAR22@GMAIL.COM",
+                EmailConfirmed = true,
+                PhoneNumber = "0799732669",
+                PhoneNumberConfirmed = true,
+                SecurityStamp = Guid.NewGuid().ToString("D"),
+                PasswordHash = "AQAAAAIAAYagAAAAEOMXKtOtFE9fnOt0TmOdTZRQSqRdkXWbpjWYYKlLG/xjltCjLPRq7YnaK20rgZrcqw==",
+                DomainUserId = 1
+            });
+
             modelBuilder.Entity<User>().HasData(new User
             {
                 Id = 1,
@@ -119,71 +138,108 @@ namespace ECommerce.Infrastructure.Data
                 FirstNameAr = "عمر",
                 MiddleNameAr = "أحمد",
                 LastNameAr = "الخشمان",
-                Email = "khashmanomar@example.com",
+                Email = "khashmanomar22@gmail.com",
                 Phone = "0799732669",
                 IsDeleted = false,
                 IsActive = true,
                 IsEmailVerified = false,
-                CreatedAt = new DateTime(2026, 1, 1),
+                CreatedAt = DateTime.Now,
                 CreatedBy = 1,
-                PasswordHash = "+P67WdaBs6C5VAoyeJV1fzygfOwWiyTVFOwkIWhKXPOAA9V/wA=="
+                PasswordHash = "AQAAAAIAAYagAAAAEOMXKtOtFE9fnOt0TmOdTZRQSqRdkXWbpjWYYKlLG/xjltCjLPRq7YnaK20rgZrcqw=="
             });
 
+            modelBuilder.Entity<IdentityUserRole<int>>().HasData(new IdentityUserRole<int>
+            {
+                UserId = 1,
+                RoleId = 1 
+            });
+
+            modelBuilder.Entity<UsersRoles>().HasData(new UsersRoles
+            {
+                Id = 1,
+                UserId = 1,
+                RoleId = 1
+            });
+
+            modelBuilder.Entity<Payment>().HasData(
+            new Payment
+            {
+                Id = 1,
+                TransactionId = "TXN-2026-0001",
+                PaymentMethodId = 1,
+                PaymentStatusId = 2,
+                PaidAt = DateTime.Now,
+                CreatedAt = DateTime.Now,
+                CreatedBy = 1,
+                IsDeleted = false
+            },
+            new Payment
+            {
+                Id = 2,
+                TransactionId = "TXN-2026-0002",
+                PaymentMethodId = 3,
+                PaymentStatusId = 1,
+                PaidAt = null,
+                CreatedAt = DateTime.Now,
+                CreatedBy = 1,
+                IsDeleted = false
+            }
+        );
+
             modelBuilder.Entity<OrderStatus>().HasData(
-                new OrderStatus { Id = 1, NameEn = "Pending", NameAr = "قيد الانتظار" },
-                new OrderStatus { Id = 2, NameEn = "Confirmed", NameAr = "تم التأكيد" },
-                new OrderStatus { Id = 3, NameEn = "Shipped", NameAr = "تم الشحن" },
-                new OrderStatus { Id = 4, NameEn = "Delivered", NameAr = "تم التسليم" }
-            );
+            new OrderStatus { Id = 1, NameEn = "Pending", NameAr = "قيد الانتظار", CreatedBy = 1, CreatedAt = new DateTime(2026, 1, 1) },
+            new OrderStatus { Id = 2, NameEn = "Confirmed", NameAr = "تم التأكيد", CreatedBy = 1, CreatedAt = new DateTime(2026, 1, 1) },
+            new OrderStatus { Id = 3, NameEn = "Shipped", NameAr = "تم الشحن", CreatedBy = 1, CreatedAt = new DateTime(2026, 1, 1) },
+            new OrderStatus { Id = 4, NameEn = "Delivered", NameAr = "تم التسليم", CreatedBy = 1, CreatedAt = new DateTime(2026, 1, 1) }
+        );
 
             modelBuilder.Entity<Role>().HasData(
-                new Role { Id = 1, NameEn = "Admin", NameAr = "مشرف" },
-                new Role { Id = 2, NameEn = "Customer", NameAr = "عميل" }
+                new Role { Id = 1, NameEn = "Admin", NameAr = "مشرف", CreatedBy = 1, CreatedAt = new DateTime(2026, 1, 1) },
+                new Role { Id = 2, NameEn = "Customer", NameAr = "عميل", CreatedBy = 1, CreatedAt = new DateTime(2026, 1, 1) }
             );
+
             modelBuilder.Entity<Country>().HasData(
-                new Country { Id = 1, NameEn = "Saudi Arabia", NameAr = "المملكة العربية السعودية" },
-                new Country { Id = 2, NameEn = "United Arab Emirates", NameAr = "الإمارات العربية المتحدة" },
-                new Country { Id = 3, NameEn = "Jordan", NameAr = "الأردن" }
+                new Country { Id = 1, NameEn = "Saudi Arabia", NameAr = "المملكة العربية السعودية", CreatedBy = 1, CreatedAt = new DateTime(2026, 1, 1) },
+                new Country { Id = 2, NameEn = "United Arab Emirates", NameAr = "الإمارات العربية المتحدة", CreatedBy = 1, CreatedAt = new DateTime(2026, 1, 1) },
+                new Country { Id = 3, NameEn = "Jordan", NameAr = "الأردن", CreatedBy = 1, CreatedAt = new DateTime(2026, 1, 1) }
             );
 
             modelBuilder.Entity<City>().HasData(
-                new City { Id = 1, NameEn = "Amman", NameAr = "عمان", CountryId = 3 },
-                new City { Id = 2, NameEn = "Zarqa", NameAr = "الزرقاء", CountryId = 3 },
-                new City { Id = 3, NameEn = "Irbid", NameAr = "إربد", CountryId = 3 },
-                new City { Id = 4, NameEn = "Russeifa", NameAr = "الرصيفة", CountryId = 3 },
-                new City { Id = 5, NameEn = "Sahab", NameAr = "صاحب", CountryId = 3 },
-                new City { Id = 6, NameEn = "As-Salt", NameAr = "السلط", CountryId = 3 },
-                new City { Id = 7, NameEn = "Aqaba", NameAr = "العقبة", CountryId = 3 },
-                new City { Id = 8, NameEn = "Madaba", NameAr = "مادبا", CountryId = 3 },
-                new City { Id = 9, NameEn = "Jerash", NameAr = "جرش", CountryId = 3 },
-                new City { Id = 10, NameEn = "Ma'an", NameAr = "معان", CountryId = 3 },
-                new City { Id = 11, NameEn = "Al-Mafraq", NameAr = "المفرق", CountryId = 3 },
-                new City { Id = 12, NameEn = "Tafilah", NameAr = "الطفيلة", CountryId = 3 },
-                new City { Id = 13, NameEn = "Ajloun", NameAr = "عجلون", CountryId = 3 },
-
-                new City { Id = 14, NameEn = "Riyadh", NameAr = "الرياض", CountryId = 1 },
-                new City { Id = 15, NameEn = "Jeddah", NameAr = "جدة", CountryId = 1 },
-
-                new City { Id = 16, NameEn = "Dubai", NameAr = "دبي", CountryId = 2 },
-                new City { Id = 17, NameEn = "Abu Dhabi", NameAr = "أبو ظبي", CountryId = 2 }
+                new City { Id = 1, NameEn = "Amman", NameAr = "عمان", CountryId = 3, CreatedBy = 1, CreatedAt = new DateTime(2026, 1, 1) },
+                new City { Id = 2, NameEn = "Zarqa", NameAr = "الزرقاء", CountryId = 3, CreatedBy = 1, CreatedAt = new DateTime(2026, 1, 1) },
+                new City { Id = 3, NameEn = "Irbid", NameAr = "إربد", CountryId = 3, CreatedBy = 1, CreatedAt = new DateTime(2026, 1, 1) },
+                new City { Id = 4, NameEn = "Russeifa", NameAr = "الرصيفة", CountryId = 3, CreatedBy = 1, CreatedAt = new DateTime(2026, 1, 1) },
+                new City { Id = 5, NameEn = "Sahab", NameAr = "صاحب", CountryId = 3, CreatedBy = 1, CreatedAt = new DateTime(2026, 1, 1) },
+                new City { Id = 6, NameEn = "As-Salt", NameAr = "السلط", CountryId = 3, CreatedBy = 1, CreatedAt = new DateTime(2026, 1, 1) },
+                new City { Id = 7, NameEn = "Aqaba", NameAr = "العقبة", CountryId = 3, CreatedBy = 1, CreatedAt = new DateTime(2026, 1, 1) },
+                new City { Id = 8, NameEn = "Madaba", NameAr = "مادبا", CountryId = 3, CreatedBy = 1, CreatedAt = new DateTime(2026, 1, 1) },
+                new City { Id = 9, NameEn = "Jerash", NameAr = "جرش", CountryId = 3, CreatedBy = 1, CreatedAt = new DateTime(2026, 1, 1) },
+                new City { Id = 10, NameEn = "Ma'an", NameAr = "معان", CountryId = 3, CreatedBy = 1, CreatedAt = new DateTime(2026, 1, 1) },
+                new City { Id = 11, NameEn = "Al-Mafraq", NameAr = "المفرق", CountryId = 3, CreatedBy = 1, CreatedAt = new DateTime(2026, 1, 1) },
+                new City { Id = 12, NameEn = "Tafilah", NameAr = "الطفيلة", CountryId = 3, CreatedBy = 1, CreatedAt = new DateTime(2026, 1, 1) },
+                new City { Id = 13, NameEn = "Ajloun", NameAr = "عجلون", CountryId = 3, CreatedBy = 1, CreatedAt = new DateTime(2026, 1, 1) },
+                new City { Id = 14, NameEn = "Riyadh", NameAr = "الرياض", CountryId = 1, CreatedBy = 1, CreatedAt = new DateTime(2026, 1, 1) },
+                new City { Id = 15, NameEn = "Jeddah", NameAr = "جدة", CountryId = 1, CreatedBy = 1, CreatedAt = new DateTime(2026, 1, 1) },
+                new City { Id = 16, NameEn = "Dubai", NameAr = "دبي", CountryId = 2, CreatedBy = 1, CreatedAt = new DateTime(2026, 1, 1) },
+                new City { Id = 17, NameEn = "Abu Dhabi", NameAr = "أبو ظبي", CountryId = 2, CreatedBy = 1, CreatedAt = new DateTime(2026, 1, 1) }
             );
 
             modelBuilder.Entity<DiscountType>().HasData(
-                new DiscountType { Id = 1, NameEn = "Percentage", NameAr = "نسبة مئوية" },
-                new DiscountType { Id = 2, NameEn = "Fixed Amount", NameAr = "مبلغ ثابت" }
+                new DiscountType { Id = 1, NameEn = "Percentage", NameAr = "نسبة مئوية", CreatedBy = 1, CreatedAt = new DateTime(2026, 1, 1) },
+                new DiscountType { Id = 2, NameEn = "Fixed Amount", NameAr = "مبلغ ثابت", CreatedBy = 1, CreatedAt = new DateTime(2026, 1, 1) }
             );
 
             modelBuilder.Entity<PaymentMethod>().HasData(
-                new PaymentMethod { Id = 1, NameEn = "Credit Card", NameAr = "بطاقة ائتمان" },
-                new PaymentMethod { Id = 2, NameEn = "PayPal", NameAr = "باي بال" },
-                new PaymentMethod { Id = 3, NameEn = "Cash on Delivery", NameAr = "الدفع عند الاستلام" }
+                new PaymentMethod { Id = 1, NameEn = "Credit Card", NameAr = "بطاقة ائتمان", CreatedBy = 1, CreatedAt = new DateTime(2026, 1, 1) },
+                new PaymentMethod { Id = 2, NameEn = "PayPal", NameAr = "باي بال", CreatedBy = 1, CreatedAt = new DateTime(2026, 1, 1) },
+                new PaymentMethod { Id = 3, NameEn = "Cash on Delivery", NameAr = "الدفع عند الاستلام", CreatedBy = 1, CreatedAt = new DateTime(2026, 1, 1) }
             );
 
             modelBuilder.Entity<PaymentStatus>().HasData(
-               new PaymentStatus { Id = 1, NameEn = "Pending", NameAr = "قيد الانتظار" },
-               new PaymentStatus { Id = 2, NameEn = "Completed", NameAr = "مكتمل" },
-               new PaymentStatus { Id = 3, NameEn = "Failed", NameAr = "فشل" }
-           );
+                new PaymentStatus { Id = 1, NameEn = "Pending", NameAr = "قيد الانتظار", CreatedBy = 1, CreatedAt = new DateTime(2026, 1, 1) },
+                new PaymentStatus { Id = 2, NameEn = "Completed", NameAr = "مكتمل", CreatedBy = 1, CreatedAt = new DateTime(2026, 1, 1) },
+                new PaymentStatus { Id = 3, NameEn = "Failed", NameAr = "فشل", CreatedBy = 1, CreatedAt = new DateTime(2026, 1, 1) }
+            );
 
             foreach (var entityType in modelBuilder.Model.GetEntityTypes())
             {
@@ -212,10 +268,6 @@ namespace ECommerce.Infrastructure.Data
 
             modelBuilder.Entity<User>()
                 .HasIndex(x => x.Email)
-                .IsUnique();
-
-            modelBuilder.Entity<User>()
-                .HasIndex(x => x.Phone)
                 .IsUnique();
 
             modelBuilder.Entity<Category>()
@@ -290,5 +342,4 @@ namespace ECommerce.Infrastructure.Data
         public DbSet<ShippingRate> ShippingRates { get; set; } = null!;
         public DbSet<UsersRoles> UsersRoles { get; set; } = null!;
     }
-
 }

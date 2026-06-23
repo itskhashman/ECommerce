@@ -38,7 +38,7 @@ public class UsersController : Controller
     {
         if (!ModelState.IsValid)
         {
-            return PartialView( model);
+            return PartialView(model);
         }
 
         try
@@ -59,14 +59,35 @@ public class UsersController : Controller
 
             if (success)
             {
+                TempData["AlertTitle"] = "Success!";
+                TempData["AlertMessage"] = "The user account has been created successfully.";
+                TempData["AlertType"] = "success";
+
                 return Json(new { success = true, message = "User was added successfully!" });
             }
 
-            return Json(new { success = false, message = "Registration rejected by identity rules." });
+            TempData["AlertTitle"] = "Registration Failed";
+            TempData["AlertMessage"] = "Registration rejected by identity rules.";
+            TempData["AlertType"] = "error";
+
+
+            return PartialView(model);
         }
-        catch (Exception ex)
+        catch (ApplicationException ex)
         {
-            return Json(new { success = false, message = $"An error occurred: {ex.Message}" });
+            ViewBag.AlertTitle = "Validation Error";
+            ViewBag.AlertMessage = ex.Message;
+            ViewBag.AlertType = "error";
+
+            return PartialView(model);
+        }
+        catch (Exception)
+        {
+            ViewBag.AlertTitle = "Server Error";
+            ViewBag.AlertMessage = "Something went wrong on our end. Please try again later.";
+            ViewBag.AlertType = "error";
+
+            return PartialView(model);
         }
     }
 
@@ -112,11 +133,28 @@ public class UsersController : Controller
         try
         {
             await _userService.UpdateUserInfo(model);
+
+            TempData["AlertTitle"] = "Updated!";
+            TempData["AlertMessage"] = "User profile updates applied successfully.";
+            TempData["AlertType"] = "success";
+
             return Json(new { success = true, message = "User information updated successfully!" });
         }
-        catch (Exception ex)
+        catch (ApplicationException ex)
         {
-            return Json(new { success = false, message = $"Failed to update: {ex.Message}" });
+            ViewBag.AlertTitle = "Update Error";
+            ViewBag.AlertMessage = ex.Message;
+            ViewBag.AlertType = "error";
+
+            return PartialView(model);
+        }
+        catch (Exception)
+        {
+            ViewBag.AlertTitle = "Server Error";
+            ViewBag.AlertMessage = "Something went wrong on our end. Please try again later.";
+            ViewBag.AlertType = "error";
+
+            return PartialView(model);
         }
     }
 
@@ -129,12 +167,25 @@ public class UsersController : Controller
             var success = await _identityService.DeleteAsync(id);
             if (success)
             {
+                TempData["AlertTitle"] = "Deleted!";
+                TempData["AlertMessage"] = "The user account status updated successfully.";
+                TempData["AlertType"] = "success";
+
                 return Json(new { success = true, message = "User account was modified successfully." });
             }
+
+            TempData["AlertTitle"] = "Action Denied";
+            TempData["AlertMessage"] = "Could not locate the targeted user record.";
+            TempData["AlertType"] = "error";
+
             return Json(new { success = false, message = "Could not locate the targeted user record." });
         }
         catch (Exception ex)
         {
+            TempData["AlertTitle"] = "Error";
+            TempData["AlertMessage"] = $"An error occurred: {ex.Message}";
+            TempData["AlertType"] = "error";
+
             return Json(new { success = false, message = $"An error occurred: {ex.Message}" });
         }
     }

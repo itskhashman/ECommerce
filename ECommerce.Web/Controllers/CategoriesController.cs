@@ -48,7 +48,7 @@ namespace ECommerce.Web.Controllers
             await PopulateParentCategoriesSelectList();
             return PartialView();
         }
-            
+
         [HttpPost]
         public async Task<IActionResult> Create(CreateCategoryDto dto)
         {
@@ -58,25 +58,51 @@ namespace ECommerce.Web.Controllers
                 return PartialView(dto);
             }
 
-            var createdCategory = await _categoryService.CreateAsync(dto);
-
-            if (dto.ImageFile != null)
+            try
             {
-                string safeName = string.IsNullOrWhiteSpace(dto.NameEn) ? "Category" : dto.NameEn;
-                string customName = $"{safeName}-{createdCategory.Id}";
+                var createdCategory = await _categoryService.CreateAsync(dto);
 
-                string fileUrl = await _fileStorageService.UploadFileAsync(dto.ImageFile, "categories", customName);
-
-                if (!string.IsNullOrEmpty(fileUrl))
+                if (dto.ImageFile != null)
                 {
-                    createdCategory.ImageUrl = fileUrl;
-                    var updateDto = _mapper.Map<UpdateCategoryDto>(createdCategory);
-                    await _categoryService.UpdateAsync(updateDto);
-                }
-            }
+                    string safeName = string.IsNullOrWhiteSpace(dto.NameEn) ? "Category" : dto.NameEn;
+                    string customName = $"{safeName}-{createdCategory.Id}";
 
-            return Json(new { success = true, message = "Category created successfully!" });
+                    string fileUrl = await _fileStorageService.UploadFileAsync(dto.ImageFile, "categories", customName);
+
+                    if (!string.IsNullOrEmpty(fileUrl))
+                    {
+                        createdCategory.ImageUrl = fileUrl;
+                        var updateDto = _mapper.Map<UpdateCategoryDto>(createdCategory);
+                        await _categoryService.UpdateAsync(updateDto);
+                    }
+                }
+
+                TempData["AlertTitle"] = "Success!";
+                TempData["AlertMessage"] = "Category has been created successfully.";
+                TempData["AlertType"] = "success";
+
+                return Json(new { success = true, message = "Category created successfully!" });
+            }
+            catch (InvalidOperationException ex)
+            {
+                ViewBag.AlertTitle = "Validation Error";
+                ViewBag.AlertMessage = ex.Message;
+                ViewBag.AlertType = "error";
+
+                await PopulateParentCategoriesSelectList();
+                return PartialView(dto);
+            }
+            catch (Exception)
+            {
+                ViewBag.AlertTitle = "Creating Category Failed";
+                ViewBag.AlertMessage = "An unexpected error occurred while saving.";
+                ViewBag.AlertType = "error";
+
+                await PopulateParentCategoriesSelectList();
+                return PartialView(dto);
+            }
         }
+
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
@@ -86,7 +112,7 @@ namespace ECommerce.Web.Controllers
             var model = _mapper.Map<UpdateCategoryDto>(category);
 
             await PopulateParentCategoriesSelectList(category.Id);
-            return  PartialView(model);
+            return PartialView(model);
         }
 
         [HttpPost]
@@ -98,25 +124,48 @@ namespace ECommerce.Web.Controllers
                 return PartialView(model);
             }
 
-            if (model.ImageFile != null && model.ImageFile.Length > 0)
+            try
             {
-                string safeName = string.IsNullOrWhiteSpace(model.NameEn) ? "Category" : model.NameEn;
-                string customName = $"{safeName}-{model.Id}";
-
-                string fileUrl = await _fileStorageService.UploadFileAsync(model.ImageFile, "categories", customName);
-
-                if (!string.IsNullOrEmpty(fileUrl))
+                if (model.ImageFile != null && model.ImageFile.Length > 0)
                 {
-                    model.ImageUrl = fileUrl;
+                    string safeName = string.IsNullOrWhiteSpace(model.NameEn) ? "Category" : model.NameEn;
+                    string customName = $"{safeName}-{model.Id}";
+
+                    string fileUrl = await _fileStorageService.UploadFileAsync(model.ImageFile, "categories", customName);
+
+                    if (!string.IsNullOrEmpty(fileUrl))
+                    {
+                        model.ImageUrl = fileUrl;
+                    }
                 }
+
+                await _categoryService.UpdateAsync(model);
+
+                TempData["AlertTitle"] = "Success!";
+                TempData["AlertMessage"] = "Category updated successfully.";
+                TempData["AlertType"] = "success";
+
+                return Json(new { success = true, message = "Category Updated successfully!" });
             }
+            catch (InvalidOperationException ex)
+            {
+                ViewBag.AlertTitle = "Validation Error";
+                ViewBag.AlertMessage = ex.Message;
+                ViewBag.AlertType = "error";
 
-            await _categoryService.UpdateAsync(model);
+                await PopulateParentCategoriesSelectList(model.Id);
+                return PartialView(model);
+            }
+            catch (Exception)
+            {
+                TempData["AlertTitle"] = "Update Failed";
+                TempData["AlertMessage"] = "An unexpected error occurred while updating.";
+                TempData["AlertType"] = "error";
 
-
-            return Json(new { success = true, message = "Category Updated successfully!" });
+                await PopulateParentCategoriesSelectList(model.Id);
+                return PartialView(model);
+            }
         }
-
         [HttpPost]
         public async Task<IActionResult> Delete(int id)
         {

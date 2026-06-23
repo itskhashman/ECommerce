@@ -64,7 +64,6 @@ namespace ECommerce.Web.Controllers
             if (!ModelState.IsValid)
             {
                 await PopulateDropdownsAsync();
-                ViewBag.SubCategories = new SelectList(Enumerable.Empty<SelectListItem>());
                 return PartialView(dto);
             }
 
@@ -77,7 +76,7 @@ namespace ECommerce.Web.Controllers
                     var file = dto.ImageFiles[i];
                     if (file.Length > 0)
                     {
-                        string customName = $"{safeName}-{i}";
+                        string customName = $"{safeName}-{Guid.NewGuid():N}";
                         string fileUrl = await _fileStorageService.UploadFileAsync(file, "products", customName);
 
                         if (!string.IsNullOrEmpty(fileUrl))
@@ -127,16 +126,15 @@ namespace ECommerce.Web.Controllers
                     var file = product.ImageFiles[i];
                     if (file.Length > 0)
                     {
-                        string customName = $"{safeProductName}-{product.Id}";
+                        string customName = $"{safeProductName}-{product.Id}-{Guid.NewGuid():N}";
                         string fileUrl = await _fileStorageService.UploadFileAsync(file, "products", customName);
 
                         if (!string.IsNullOrEmpty(fileUrl))
                         {
                             product.ProductImages.Add(new ProductImageDto
                             {
-                                ProductId = product.Id,
                                 URL = fileUrl,
-                                IsMain = (i == 0)
+                                IsMain = false
                             });
                         }
                     }

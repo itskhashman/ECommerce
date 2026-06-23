@@ -84,7 +84,11 @@ namespace ECommerce.Infrastructure.Repository
 
                 if (!string.IsNullOrEmpty(user.Email) && existingUser.Email != user.Email)
                 {
-                    existingUser.Email = user.Email;
+                    var emailTaken = await _context.Users.AnyAsync(u => u.Email == user.Email && u.Id != user.Id && !u.IsDeleted);
+                    if (emailTaken)
+                    {
+                        throw new ApplicationException("This email address is already in use by another account.");
+                    }
                 }
 
                 if (RoleId.HasValue)

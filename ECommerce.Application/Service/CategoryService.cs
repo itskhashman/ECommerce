@@ -95,6 +95,11 @@ namespace ECommerce.Application.Service
 
         public async Task<CategoryDto?> CreateAsync(CreateCategoryDto dto)
         {
+            bool nameExists = await _categoryRepository.ExistsByNameAsync(dto.NameEn, dto.NameAr);
+            if (nameExists)
+            {
+                throw new InvalidOperationException("A category with this name already exists.");
+            }
             var category = _mapper.Map<Category>(dto);
 
             var addedCategory = await _categoryRepository.AddAsync(category);
@@ -108,6 +113,12 @@ namespace ECommerce.Application.Service
 
             if (category == null)
                 return null;
+
+            bool nameExists = await _categoryRepository.ExistsByNameAsync(dto.NameEn, dto.NameAr, dto.Id);
+            if (nameExists)
+            {
+                throw new InvalidOperationException("Another category with this name already exists.");
+            }
 
             _mapper.Map(dto, category);
 

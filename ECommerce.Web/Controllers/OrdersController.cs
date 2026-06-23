@@ -80,16 +80,31 @@ namespace ECommerce.Web.Controllers
                 return RedirectToAction("Cart", "Cart");
             }
 
-            var createdOrder = await _orderService.CreateOrderByUserIdAsync(
-                userId,
-                cart,
-                model.AddressId,
-                1
-            );
+            try
+            {
+                var createdOrder = await _orderService.CreateOrderByUserIdAsync(
+                    userId,
+                    cart,
+                    model.AddressId,
+                    1
+                );
 
-            return RedirectToAction("Success", new { orderId = createdOrder.Id });
+                return RedirectToAction("Success", new { orderId = createdOrder.Id });
+            }
+            catch (Exception ex)
+            {
+                TempData["AlertTitle"] = "Order Failed";
+                TempData["AlertMessage"] = ex.Message;
+                TempData["AlertType"] = "error";
+
+                var addresses = await _userService.GetUserAddressesAsync(userId);
+
+                model.Cart = cart;
+                model.UserAddresses = addresses;
+
+                return RedirectToAction("PlaceOrder");
+            }
         }
-
         [HttpGet("Checkout/Success/{orderId}")]
         [Authorize(Roles = "Customer")]
         public async Task<IActionResult> Success(int orderId)
@@ -100,6 +115,7 @@ namespace ECommerce.Web.Controllers
             return View(order);
         }
         [HttpGet("Manage/Orders")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Manage()
         {
             var order = await _orderService.GetAllOrdersAsync();

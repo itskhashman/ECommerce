@@ -30,6 +30,7 @@
                 else
                 {
                     <div class="text-muted text-center">
+                        <i class="bi bi-image fs-2"></i>
                         <span class="d-block small">@Localizer["NoImageUploaded"]</span>
                     </div>
                 }
@@ -106,7 +107,7 @@
                                     var targetId = $"sub-group-{mainOption.Id}";
                                     <button type="button"
                                             class="btn btn-outline-dark px-4 py-2 rounded-3 nested-main-btn fw-medium transition-all"
-                                            onclick="toggleSubVariants(this, '@targetId')">
+                                            onclick="toggleSubVariants(this, '@targetId', @mainOption.Id)">
                                         @(isArabic? mainOption.NameAr: mainOption.NameEn)
                                     </button>
                                 }
@@ -128,10 +129,8 @@
                                                 {
                                                     <button type="button"
                                                             class="btn btn-outline-secondary btn-sm px-3 py-2 rounded-3 nested-sub-btn text-start"
-                                                            onclick="selectSubOption(this, @subOption.Price.ToString(CultureInfo.InvariantCulture), @subOption.Stock.ToString(CultureInfo.InvariantCulture), '@Model.Skus.Where(sk => sk.SKUJoinOptions.Any(sku => sku.ProductVariantOptionsId == subOption.Id)).Select(sk => sk.Id).FirstOrDefault()')">
+                                                            onclick="selectSubOption(this, @subOption.Price.ToString(CultureInfo.InvariantCulture), @subOption.Stock.ToString(CultureInfo.InvariantCulture), @subOption.Id)">
                                                         <span class="fw-bold d-block text-dark">@(isArabic? subOption.NameAr: subOption.NameEn)</span>
-                                                        <div class="d-flex justify-content-between gap-3 mt-1 small" style="font-size: 0.72rem;">
-                                                        </div>
                                                     </button>
                                                 }
                                             </div>
@@ -222,13 +221,24 @@
 
 @section Scripts {
     <script>
+        const skuMatrix = [
+            @foreach (var sku in Model.Skus)
+            {
+                        var optionIds = sku.SKUJoinOptions.Select(s => s.ProductVariantOptionsId).ToList();
+                        <text>{
+                            skuId: @sku.Id,
+                            options: [@string.Join(",", optionIds)]
+                        },</text>
+            }
+        ];
+
         let currentSelection = {
             skuId: null,
             price: 0,
             stock: 0,
+            selectedMainOptionId: null,
             isWishlisted: @ViewBag.IsProductWishlisted.ToString().ToLower()
         };
-
         window.addEventListener('DOMContentLoaded', () => {
             updateWishlistButtonUI();
         });
@@ -240,9 +250,10 @@
             }
         }
 
-        function toggleSubVariants(element, targetId) {
-            const parentContainer = element.parentElement;
+        function toggleSubVariants(element, targetId, mainOptionId) {
+            currentSelection.selectedMainOptionId = mainOptionId;
 
+            const parentContainer = element.parentElement;
             const buttons = parentContainer.getElementsByClassName('nested-main-btn');
             for (let btn of buttons) {
                 btn.classList.replace('btn-dark', 'btn-outline-dark');
@@ -266,7 +277,7 @@
 
             resetPurchaseState();
         }
-        function selectSubOption(element, price, stock, skuId) {
+        function selectSubOption(element, price, stock, subOptionId) {
             const rowContainer = element.parentElement;
             const subButtons = rowContainer.getElementsByClassName('nested-sub-btn');
             for (let btn of subButtons) {
@@ -274,9 +285,17 @@
             }
             element.classList.replace('btn-outline-secondary', 'btn-secondary');
 
-            setFinalSelection(skuId, price, stock);
-        }
+            const mainId = currentSelection.selectedMainOptionId;
+            const matchedSku = skuMatrix.find(item =>
+                item.options.includes(mainId) && item.options.includes(subOptionId)
+            );
 
+            if (matchedSku) {
+                setFinalSelection(matchedSku.skuId, price, stock);
+            } else {
+                console.error("No variant SKU mapping found matching these option pairs.");
+            }
+        }
         function selectSimpleOption(element, price, stock, skuId) {
             const container = element.parentElement;
             const buttons = container.getElementsByClassName('simple-option-btn');

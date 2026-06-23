@@ -3,7 +3,6 @@
 using ECommerce.Application.Interface.Repository;
 using ECommerce.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
-using System.Linq;
 
 namespace ECommerce.Infrastructure.Repository
 {
@@ -15,7 +14,26 @@ namespace ECommerce.Infrastructure.Repository
         {
             _context = context;
         }
+        public async Task BeginTransactionAsync()
+        {
+            await _context.Database.BeginTransactionAsync();
+        }
 
+        public async Task CommitTransactionAsync()
+        {
+            if (_context.Database.CurrentTransaction != null)
+            {
+                await _context.Database.CurrentTransaction.CommitAsync();
+            }
+        }
+
+        public async Task RollbackTransactionAsync()
+        {
+            if (_context.Database.CurrentTransaction != null)
+            {
+                await _context.Database.CurrentTransaction.RollbackAsync();
+            }
+        }
         public async Task<IEnumerable<T>> GetAllAsync()
         {
             return await _context.Set<T>().Where(e => EF.Property<bool>(e, "IsDeleted") == false).ToListAsync();

@@ -12,10 +12,19 @@
 
     <div class="row mb-3">
         <div class="col-12 d-flex justify-content-end">
-            <a asp-controller="Orders" asp-action="Index" class="btn btn-success px-4 shadow-sm fw-medium gap-2">
-                <i class="bi @(isArabic ? "bi-arrow-right" : "bi-arrow-left")"></i>
-                <span>@Localizer["BackToOrdersButton"]</span>
-            </a>
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-controller="Orders" asp-action="Manage" class="btn btn-success px-4 shadow-sm fw-medium gap-2">
+                    <i class="bi @(isArabic ? "bi-arrow-right" : "bi-arrow-left")"></i>
+                    <span>@Localizer["BackToOrdersButton"]</span>
+                </a>
+            } else
+            {
+                <a asp-controller="Orders" asp-action="Index" class="btn btn-success px-4 shadow-sm fw-medium gap-2">
+                    <i class="bi @(isArabic ? "bi-arrow-right" : "bi-arrow-left")"></i>
+                    <span>@Localizer["BackToOrdersButton"]</span>
+                </a>
+            }
         </div>
     </div>
 
