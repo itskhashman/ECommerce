@@ -16,6 +16,7 @@ namespace ECommerce.Application.Interface.Repository
         public Task<IEnumerable<Product>?> GetNewestProductsAsync();
         public Task<IEnumerable<Product>?> GetProductsByCategoryIdAsync(int categoryId);
         public Task<Product?> GetAllProductDetailsAsync(int productId);
+        public Task<Product?> GetProductDetailsAsync(int productId);
         public Task<Product?> GetProductBySkuId(int skuId);
         public Task<IEnumerable<Product>?> GetProductsByNameAsync(string name, int? categoryId, decimal? minPrice, decimal? maxPrice, bool inStockOnly = false);
         public Task<IEnumerable<Product>?> GetAllProductsWithMainImageAsync();

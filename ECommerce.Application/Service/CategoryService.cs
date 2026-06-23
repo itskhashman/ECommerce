@@ -63,9 +63,9 @@ namespace ECommerce.Application.Service
             return rootCategories;
         }
 
-        public async Task<IEnumerable<CategoryDto>?> GetAllMainCategoriesAsync()
+        public async Task<IEnumerable<CategoryDto>?> GetAllMainCategoriesAsync(bool? onlyActive = null)
         {
-            var parentCategories = await _categoryRepository.GetMainCategoriesAsync();
+            var parentCategories = await _categoryRepository.GetMainCategoriesAsync(onlyActive);
 
             return _mapper.Map<IEnumerable<CategoryDto>>(parentCategories);
         }

@@ -67,32 +67,60 @@ namespace ECommerce.Web.Controllers
                 return PartialView(dto);
             }
 
-            dto.ProductImages = new List<ProductImageDto>();
-            if (dto.ImageFiles != null && dto.ImageFiles.Any())
+            try
             {
-                string safeName = string.IsNullOrWhiteSpace(dto.NameEn) ? "Product" : dto.NameEn;
-                for (int i = 0; i < dto.ImageFiles.Count; i++)
-                {
-                    var file = dto.ImageFiles[i];
-                    if (file.Length > 0)
-                    {
-                        string customName = $"{safeName}-{Guid.NewGuid():N}";
-                        string fileUrl = await _fileStorageService.UploadFileAsync(file, "products", customName);
 
-                        if (!string.IsNullOrEmpty(fileUrl))
+                dto.ProductImages = new List<ProductImageDto>();
+                if (dto.ImageFiles != null && dto.ImageFiles.Any())
+                {
+                    string safeName = string.IsNullOrWhiteSpace(dto.NameEn) ? "Product" : dto.NameEn;
+                    for (int i = 0; i < dto.ImageFiles.Count; i++)
+                    {
+                        var file = dto.ImageFiles[i];
+                        if (file.Length > 0)
                         {
-                            dto.ProductImages.Add(new ProductImageDto
+                            string customName = $"{safeName}-{Guid.NewGuid():N}";
+                            string fileUrl = await _fileStorageService.UploadFileAsync(file, "products", customName);
+
+                            if (!string.IsNullOrEmpty(fileUrl))
                             {
-                                URL = fileUrl,
-                                IsMain = (i == 0)
-                            });
+                                dto.ProductImages.Add(new ProductImageDto
+                                {
+                                    URL = fileUrl,
+                                    IsMain = (i == 0)
+                                });
+                            }
                         }
                     }
                 }
+
+                await _productService.CreateProductWithVariantsAsync(dto);
+
+                TempData["AlertTitle"] = "Added!";
+                TempData["AlertMessage"] = "Product created successfully.";
+                TempData["AlertType"] = "success";
+
+                return Json(new { success = true, message = "Product created successfully!" });
+            }
+            catch (ApplicationException ex)
+            {
+                ViewBag.AlertTitle = "Create Error";
+                ViewBag.AlertMessage = ex.Message;
+                ViewBag.AlertType = "error";
+
+                await PopulateDropdownsAsync();
+                return PartialView(dto);
+            }
+            catch (Exception)
+            {
+                ViewBag.AlertTitle = "Server Error";
+                ViewBag.AlertMessage = "Something went wrong on our end. Please try again later.";
+                ViewBag.AlertType = "error";
+
+                await PopulateDropdownsAsync();
+                return PartialView(dto);
             }
 
-            await _productService.CreateProductWithVariantsAsync(dto);
-            return Json(new { success = true, message = "Product created successfully!" });
         }
 
         [HttpGet]
@@ -117,32 +145,60 @@ namespace ECommerce.Web.Controllers
                 return PartialView(product);
             }
 
-            if (product.ImageFiles != null && product.ImageFiles.Any())
+           
+            try
             {
-                string safeProductName = string.IsNullOrWhiteSpace(product.NameEn) ? "Product" : product.NameEn;
-
-                for (int i = 0; i < product.ImageFiles.Count; i++)
+                if (product.ImageFiles != null && product.ImageFiles.Any())
                 {
-                    var file = product.ImageFiles[i];
-                    if (file.Length > 0)
-                    {
-                        string customName = $"{safeProductName}-{product.Id}-{Guid.NewGuid():N}";
-                        string fileUrl = await _fileStorageService.UploadFileAsync(file, "products", customName);
+                    string safeProductName = string.IsNullOrWhiteSpace(product.NameEn) ? "Product" : product.NameEn;
 
-                        if (!string.IsNullOrEmpty(fileUrl))
+                    for (int i = 0; i < product.ImageFiles.Count; i++)
+                    {
+                        var file = product.ImageFiles[i];
+                        if (file.Length > 0)
                         {
-                            product.ProductImages.Add(new ProductImageDto
+                            string customName = $"{safeProductName}-{product.Id}-{Guid.NewGuid():N}";
+                            string fileUrl = await _fileStorageService.UploadFileAsync(file, "products", customName);
+
+                            if (!string.IsNullOrEmpty(fileUrl))
                             {
-                                URL = fileUrl,
-                                IsMain = false
-                            });
+                                product.ProductImages.Add(new ProductImageDto
+                                {
+                                    URL = fileUrl,
+                                    IsMain = false
+                                });
+                            }
                         }
                     }
                 }
+
+                await _productService.UpdateAsync(product);
+
+                TempData["AlertTitle"] = "Updated!";
+                TempData["AlertMessage"] = "Product updates applied successfully.";
+                TempData["AlertType"] = "success";
+
+                return Json(new { success = true, message = "Product updated successfully!" });
+            }
+            catch (ApplicationException ex)
+            {
+                ViewBag.AlertTitle = "Update Error";
+                ViewBag.AlertMessage = ex.Message;
+                ViewBag.AlertType = "error";
+
+                await PopulateEditDropdownsAsync(product);
+                return PartialView(product);
+            }
+            catch (Exception)
+            {
+                ViewBag.AlertTitle = "Server Error";
+                ViewBag.AlertMessage = "Something went wrong on our end. Please try again later.";
+                ViewBag.AlertType = "error";
+
+                await PopulateEditDropdownsAsync(product);
+                return PartialView(product);
             }
 
-            await _productService.UpdateAsync(product);
-            return Json(new { success = true, message = "Product updated successfully!" });
         }
 
         [HttpPost]

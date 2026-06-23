@@ -83,6 +83,13 @@ namespace ECommerce.Application.Service
 
             return MapProductToProductDto(product);
         }
+        public async Task<ProductDto?> GetProductByIdAsync(int id)
+        {
+            var product = await _productRepository.GetProductDetailsAsync(id);
+            if (product == null) return null;
+
+            return MapProductToProductDto(product);
+        }
 
         public async Task<IEnumerable<DiscountTypeDto>> GetDiscountTypesAsync()
         {
@@ -443,6 +450,65 @@ namespace ECommerce.Application.Service
                             Price = sku.Price,
                             Stock = sku.Stock
                         });
+                    }
+                }
+
+                var mainVariants = productVariants.Where(v => v.IsMainVariant).ToList();
+                var subVariants = productVariants.Where(v => !v.IsMainVariant).ToList();
+
+                foreach (var mainVariant in mainVariants)
+                {
+                    var nestedVariantDto = updateDto.NestedProductVariants
+                        .FirstOrDefault(v => v.Id == mainVariant.Id);
+
+                    if (nestedVariantDto == null)
+                    {
+                        nestedVariantDto = new NestedVariantDto
+                        {
+                            Id = mainVariant.Id,
+                            NameEn = mainVariant.NameEn,
+                            NameAr = mainVariant.NameAr,
+                            Options = new List<NestedMainOptionDto>()
+                        };
+                        updateDto.NestedProductVariants.Add(nestedVariantDto);
+                    }
+
+                    foreach (var mainOption in mainVariant.ProductVariantOptions)
+                    {
+                        var mainOptionDto = nestedVariantDto.Options
+                            .FirstOrDefault(o => o.Id == mainOption.Id);
+
+                        if (mainOptionDto == null)
+                        {
+                            mainOptionDto = new NestedMainOptionDto
+                            {
+                                Id = mainOption.Id,
+                                ProductVariantId = mainVariant.Id,
+                                NameEn = mainOption.NameEn,
+                                NameAr = mainOption.NameAr,
+                                SubVariants = new List<NestedSubVariantDto>()
+                            };
+                            nestedVariantDto.Options.Add(mainOptionDto);
+                        }
+
+                        foreach (var subVariant in subVariants)
+                        {
+                            var subVariantDto = mainOptionDto.SubVariants
+                                .FirstOrDefault(v => v.Id == subVariant.Id);
+
+                            if (subVariantDto == null)
+                            {
+                                subVariantDto = new NestedSubVariantDto
+                                {
+                                    Id = subVariant.Id,
+                                    ParentOptionId = mainOption.Id,
+                                    NameEn = subVariant.NameEn,
+                                    NameAr = subVariant.NameAr,
+                                    SubOptions = new List<NestedSubOptionDto>()
+                                };
+                                mainOptionDto.SubVariants.Add(subVariantDto);
+                            }
+                        }
                     }
                 }
             }

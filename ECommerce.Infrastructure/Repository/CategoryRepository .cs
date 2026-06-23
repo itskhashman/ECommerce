@@ -10,10 +10,23 @@ namespace ECommerce.Infrastructure.Repository
         public CategoryRepository(ApplicationDbContext context) : base(context)
         {
         }
+        public async Task<IEnumerable<Category>?> GetAllAsync()
+        {
+            return await _context.Categories
+                .IgnoreQueryFilters()
+                .Where(c => !c.IsDeleted)
+                .ToListAsync();
+        }
+        public async Task<Category?> GetByIDAsync(int id)
+        {
+            return await _context.Categories
+                .IgnoreQueryFilters()
+                .Where(c => !c.IsDeleted && c.Id == id)
+                .FirstOrDefaultAsync();
+        }
         public async Task<Dictionary<int, Category>> GetTopCategoriesAsync()
         {
             var topCategoriesData = await _context.OrderItems
-                .Where(oi => !oi.IsDeleted)
                 .GroupBy(oi => oi.Sku.Product.CategoryId)
                 .OrderByDescending(group => group.Sum(oi => oi.Quantity))
                 .Take(5)
@@ -25,7 +38,7 @@ namespace ECommerce.Infrastructure.Repository
                 .ToListAsync();
 
             return topCategoriesData
-                .Where(x => x.Category != null) 
+                .Where(x => x.Category != null)
                 .ToDictionary(
                     x => x.TotalSold,
                     x => x.Category!
@@ -34,27 +47,34 @@ namespace ECommerce.Infrastructure.Repository
         public async Task<int> GetTotalCategoriesAsync()
         {
             return await _context.Categories
-                .Where(c => !c.IsDeleted)
                 .CountAsync();
         }
-        public async Task<IEnumerable<Category>> GetMainCategoriesAsync()
+        public async Task<IEnumerable<Category>> GetMainCategoriesAsync(bool? onlyActive = null)
         {
-            return await _context.Categories
-                .Where(c => !c.IsDeleted && c.IsActive && c.ParentCategoryId == null)
-                .ToListAsync();
+            var query = _context.Categories
+                .IgnoreQueryFilters()
+                .Where(c => c.ParentCategoryId == null && !c.IsDeleted);
+
+            if (onlyActive.HasValue && onlyActive.Value)
+            {
+                query = query.Where(c => c.IsActive);
+            }
+
+            return await query.ToListAsync();
         }
 
         public async Task<IEnumerable<Category>> GetSubCategoriesAsync()
         {
             return await _context.Categories
-                .Where(c => !c.IsDeleted && c.IsActive && c.ParentCategoryId != null)
+                .IgnoreQueryFilters()
+                .Where(c => c.ParentCategoryId != null && !c.IsDeleted)
                 .ToListAsync();
         }
 
         public async Task<IEnumerable<Category>> GetSubCategoriesByMainCategoryIdAsync(int mainCategoryId)
         {
             return await _context.Categories
-                .Where(c => !c.IsDeleted && c.IsActive && c.ParentCategoryId == mainCategoryId)
+                .Where(c => c.ParentCategoryId == mainCategoryId)
                 .ToListAsync();
         }
         public async Task<bool> ExistsByNameAsync(string nameEn, string nameAr, int? excludeId = null)

@@ -48,7 +48,14 @@ public class SearchController : Controller
     [Authorize(Roles = "Customer")]
     public async Task<IActionResult> Details(int productId)
     {
-        var product = await _productService.GetByIdAsync(productId);
+        var product = await _productService.GetProductByIdAsync(productId);
+
+        if (product == null) {
+            ViewBag.AlertTitle = "Sorry!";
+            ViewBag.AlertMessage = "Product Not Avaliable for now.";
+            ViewBag.AlertType = "error";
+            return RedirectToAction("Search");
+        }
         var domainUserIdClaim = User.FindFirst("DomainUserId")?.Value;
         ViewBag.UserId = int.TryParse(domainUserIdClaim, out int userId) ? userId : 1;
         WishlistDto? wishlist = await _wishlistService.GetWishlistByUserIdAsync(ViewBag.UserId);

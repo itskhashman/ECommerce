@@ -104,6 +104,14 @@ namespace ECommerce.Infrastructure.Data
             modelBuilder.Entity<SKUProductVariantOptions>()
                 .HasKey(svo => new { svo.SkuId, svo.ProductVariantOptionsId });
 
+            modelBuilder.Entity<Product>().HasQueryFilter(p => !p.IsDeleted && p.IsActive);
+            modelBuilder.Entity<Category>().HasQueryFilter(p => !p.IsDeleted && p.IsActive);
+            modelBuilder.Entity<ProductImage>().HasQueryFilter(pi => !pi.IsDeleted);
+            modelBuilder.Entity<ProductVariant>().HasQueryFilter(pv => !pv.IsDeleted);
+            modelBuilder.Entity<ProductVariantOptions>().HasQueryFilter(pvo => !pvo.IsDeleted);
+            modelBuilder.Entity<Sku>().HasQueryFilter(s => !s.IsDeleted);
+            modelBuilder.Entity<CartItem>().HasQueryFilter(ci => !ci.IsDeleted);
+
             foreach (var relationship in modelBuilder.Model.GetEntityTypes().SelectMany(e => e.GetForeignKeys()))
             {
                 relationship.DeleteBehavior = DeleteBehavior.Restrict;

@@ -21,23 +21,25 @@ namespace ECommerce.Infrastructure.Repository
         public async Task<Product?> GetProductWithGraphByIdAsync(int id)
         {
             return await _context.Products
-                .Include(p => p.ProductImages)
-                .Include(p => p.ProductVariants)
-                    .ThenInclude(v => v.ProductVariantOptions)
-                .Include(p => p.Skus)
-                    .ThenInclude(s => s.SKUJoinOptions)
-                .FirstOrDefaultAsync(p => p.Id == id);
+                .IgnoreQueryFilters()
+                .Include(p => p.ProductImages.Where(i => !i.IsDeleted))
+                .Include(p => p.ProductVariants.Where(i => !i.IsDeleted))
+                    .ThenInclude(v => v.ProductVariantOptions.Where(i => !i.IsDeleted))
+                .Include(p => p.Skus.Where(i => !i.IsDeleted))
+                    .ThenInclude(s => s.SKUJoinOptions.Where(i => !i.IsDeleted))
+                .FirstOrDefaultAsync(p => p.Id == id && !p.IsDeleted);
         }
 
         public async Task<Product> UpdateProductAsync(Product product)
         {
             var existing = await _context.Products
-                .Include(p => p.ProductImages)
-                .Include(p => p.ProductVariants)
-                    .ThenInclude(v => v.ProductVariantOptions)
-                .Include(p => p.Skus)
-                    .ThenInclude(s => s.SKUJoinOptions)
-                .FirstOrDefaultAsync(p => p.Id == product.Id)
+                 .IgnoreQueryFilters()
+                .Include(p => p.ProductImages.Where(i => !i.IsDeleted))
+                .Include(p => p.ProductVariants.Where(i => !i.IsDeleted))
+                    .ThenInclude(v => v.ProductVariantOptions.Where(i => !i.IsDeleted))
+                .Include(p => p.Skus.Where(i => !i.IsDeleted))
+                    .ThenInclude(s => s.SKUJoinOptions.Where(i => !i.IsDeleted))
+                .FirstOrDefaultAsync(p => p.Id == product.Id && !p.IsDeleted)
                 ?? throw new Exception($"Product {product.Id} not found");
 
             existing.NameEn = product.NameEn;
@@ -53,9 +55,10 @@ namespace ECommerce.Infrastructure.Repository
             var incomingUrls = product.ProductImages.Select(i => i.URL).ToHashSet();
             var removedImages = existing.ProductImages.Where(i => !incomingUrls.Contains(i.URL)).ToList();
 
-            if (removedImages.Any())
+            foreach (var img in removedImages)
             {
-                _context.ProductImages.RemoveRange(removedImages);
+                img.IsDeleted = true;
+                img.DeletedAt = DateTime.UtcNow;
             }
 
             foreach (var img in product.ProductImages)
@@ -87,7 +90,7 @@ namespace ECommerce.Infrastructure.Repository
                 }
             }
 
-            async Task DeleteOptionAndSkus(int optionId)
+            async Task SoftDeleteOptionAndSkus(int optionId)
             {
                 var joinRecords = await _context.SKUProductVariantOptions
                     .Where(jo => jo.ProductVariantOptionsId == optionId)
@@ -97,48 +100,82 @@ namespace ECommerce.Infrastructure.Repository
                 {
                     var skuIds = joinRecords.Select(jo => jo.SkuId).Distinct().ToList();
 
-                    var allJoinsForSkus = await _context.SKUProductVariantOptions
-                        .Where(jo => skuIds.Contains(jo.SkuId))
+                    var cartItems = await _context.CartItems
+                        .Where(ci => skuIds.Contains(ci.SkuId) && !ci.IsDeleted)
                         .ToListAsync();
+                    foreach (var item in cartItems)
+                    {
+                        item.IsDeleted = true;
+                        item.DeletedAt = DateTime.UtcNow;
+                    }
 
-                    if (allJoinsForSkus.Any())
-                        _context.SKUProductVariantOptions.RemoveRange(allJoinsForSkus);
-
-                    var skusToDelete = await _context.Skus
-                        .Where(s => skuIds.Contains(s.Id))
+                    var skuJoinOptions = await _context.SKUProductVariantOptions
+                        .Where(jo => skuIds.Contains(jo.SkuId) && !jo.IsDeleted)
                         .ToListAsync();
+                    foreach (var jo in skuJoinOptions)
+                    {
+                        jo.IsDeleted = true;
+                        jo.DeletedAt = DateTime.UtcNow;
+                    }
 
-                    if (skusToDelete.Any())
-                        _context.Skus.RemoveRange(skusToDelete);
+                    var skus = await _context.Skus
+                        .Where(s => skuIds.Contains(s.Id) && !s.IsDeleted)
+                        .ToListAsync();
+                    foreach (var sku in skus)
+                    {
+                        sku.IsDeleted = true;
+                        sku.DeletedAt = DateTime.UtcNow;
+                        sku.IsActive = false;
+                        sku.Stock = 0;
+                    }
+
+                    await _context.SaveChangesAsync();
                 }
 
                 var opt = await _context.ProductVariantOptions.FindAsync(optionId);
-                if (opt != null)
-                    _context.ProductVariantOptions.Remove(opt);
-
-                if (_context.ChangeTracker.HasChanges())
+                if (opt != null && !opt.IsDeleted)
+                {
+                    opt.IsDeleted = true;
+                    opt.DeletedAt = DateTime.UtcNow;
                     await _context.SaveChangesAsync();
+                }
+            }
+
+            async Task SoftDeleteVariantWithCascade(int variantId)
+            {
+                var variant = await _context.ProductVariants
+                    .Include(v => v.ProductVariantOptions)
+                    .FirstOrDefaultAsync(v => v.Id == variantId);
+
+                if (variant == null || variant.IsDeleted) return;
+
+                foreach (var opt in variant.ProductVariantOptions.ToList())
+                {
+                    await SoftDeleteOptionAndSkus(opt.Id);
+                }
+
+                variant.IsDeleted = true;
+                variant.DeletedAt = DateTime.UtcNow;
+                await _context.SaveChangesAsync();
             }
 
             var incomingVariantIds = product.ProductVariants
                 .Where(v => v.Id > 0).Select(v => v.Id).ToHashSet();
 
             foreach (var removedVariant in existing.ProductVariants
-                .Where(v => !incomingVariantIds.Contains(v.Id)).ToList())
+                .Where(v => !incomingVariantIds.Contains(v.Id) && !v.IsDeleted).ToList())
             {
-                foreach (var opt in removedVariant.ProductVariantOptions.ToList())
-                    await DeleteOptionAndSkus(opt.Id);
-
-                _context.ProductVariants.Remove(removedVariant);
-                await _context.SaveChangesAsync();
+                await SoftDeleteVariantWithCascade(removedVariant.Id);
             }
 
             existing = await _context.Products
-                .Include(p => p.ProductVariants)
-                    .ThenInclude(v => v.ProductVariantOptions)
-                .Include(p => p.Skus)
-                    .ThenInclude(s => s.SKUJoinOptions)
-                .FirstAsync(p => p.Id == product.Id);
+                .IgnoreQueryFilters()
+                .Include(p => p.ProductImages.Where(i => !i.IsDeleted))
+                .Include(p => p.ProductVariants.Where(i => !i.IsDeleted))
+                    .ThenInclude(v => v.ProductVariantOptions.Where(i => !i.IsDeleted))
+                .Include(p => p.Skus.Where(i => !i.IsDeleted))
+                    .ThenInclude(s => s.SKUJoinOptions.Where(i => !i.IsDeleted))
+                .FirstOrDefaultAsync(p => p.Id == product.Id && !p.IsDeleted);
 
             var newOptionMap = new Dictionary<ProductVariantOptions, ProductVariantOptions>();
 
@@ -181,10 +218,9 @@ namespace ECommerce.Infrastructure.Repository
                     .Where(o => o.Id > 0).Select(o => o.Id).ToHashSet();
 
                 foreach (var removedOpt in variantEntity.ProductVariantOptions
-                    .Where(o =>!incomingOptionIds.Contains(o.Id)).ToList())
+                    .Where(o => !incomingOptionIds.Contains(o.Id) && !o.IsDeleted).ToList())
                 {
-                    await DeleteOptionAndSkus(removedOpt.Id);
-                    variantEntity.ProductVariantOptions.Remove(removedOpt);
+                    await SoftDeleteOptionAndSkus(removedOpt.Id);
                 }
 
                 foreach (var incomingOpt in incomingVariant.ProductVariantOptions.ToList())
@@ -206,14 +242,13 @@ namespace ECommerce.Infrastructure.Repository
                     }
                     else
                     {
-                       var newOption = new ProductVariantOptions
+                        var newOption = new ProductVariantOptions
                         {
                             NameEn = incomingOpt.NameEn,
                             NameAr = incomingOpt.NameAr
                         };
 
                         variantEntity.ProductVariantOptions.Add(newOption);
-
                         newOptionMap[incomingOpt] = newOption;
                     }
                 }
@@ -222,11 +257,13 @@ namespace ECommerce.Infrastructure.Repository
             }
 
             existing = await _context.Products
-                .Include(p => p.ProductVariants)
-                    .ThenInclude(v => v.ProductVariantOptions)
-                .Include(p => p.Skus)
-                    .ThenInclude(s => s.SKUJoinOptions)
-                .FirstAsync(p => p.Id == product.Id);
+                .IgnoreQueryFilters()
+                .Include(p => p.ProductImages.Where(i => !i.IsDeleted))
+                .Include(p => p.ProductVariants.Where(i => !i.IsDeleted))
+                    .ThenInclude(v => v.ProductVariantOptions.Where(i => !i.IsDeleted))
+                .Include(p => p.Skus.Where(i => !i.IsDeleted))
+                    .ThenInclude(s => s.SKUJoinOptions.Where(i => !i.IsDeleted))
+                .FirstOrDefaultAsync(p => p.Id == product.Id && !p.IsDeleted);
 
             foreach (var incomingSku in product.Skus)
             {
@@ -267,6 +304,8 @@ namespace ECommerce.Infrastructure.Repository
                     matchedSku.Stock = incomingSku.Stock;
                     matchedSku.SkuCode = incomingSku.SkuCode;
                     matchedSku.IsActive = incomingSku.IsActive;
+                    matchedSku.IsDeleted = false;
+                    matchedSku.DeletedAt = null;
                 }
                 else
                 {
@@ -292,12 +331,13 @@ namespace ECommerce.Infrastructure.Repository
                 await _context.SaveChangesAsync();
 
             return await _context.Products
-                .Include(p => p.ProductImages)
-                .Include(p => p.ProductVariants)
-                    .ThenInclude(v => v.ProductVariantOptions)
-                .Include(p => p.Skus)
-                    .ThenInclude(s => s.SKUJoinOptions)
-                .FirstAsync(p => p.Id == existing.Id);
+                .IgnoreQueryFilters()
+                .Include(p => p.ProductImages.Where(i => !i.IsDeleted))
+                .Include(p => p.ProductVariants.Where(i => !i.IsDeleted))
+                    .ThenInclude(v => v.ProductVariantOptions.Where(i => !i.IsDeleted))
+                .Include(p => p.Skus.Where(i => !i.IsDeleted))
+                    .ThenInclude(s => s.SKUJoinOptions.Where(i => !i.IsDeleted))
+                .FirstOrDefaultAsync(p => p.Id == existing.Id && !p.IsDeleted);
         }
         public async Task<Dictionary<int, Product>> GetTopProductsAsync()
         {
@@ -323,8 +363,6 @@ namespace ECommerce.Infrastructure.Repository
         public async Task<IEnumerable<Product>?> GetNewestProductsAsync()
         {
             var products = await _context.Products
-                .Where(p => !p.IsDeleted && p.IsActive)
-                .Include(p => p.ProductVariants)
                 .Include(p => p.DiscountType)
                 .Include(p => p.ProductImages)
                 .OrderBy(p => p.CreatedAt)
@@ -349,9 +387,26 @@ namespace ECommerce.Infrastructure.Repository
                 .Include(p => p.Skus.Where(s => !s.IsDeleted && s.Id == skuId))
                 .FirstOrDefaultAsync(p => p.Skus.Any(s => s.Id == skuId) && !p.IsDeleted);
         }
+        public async Task<Product?> GetProductDetailsAsync(int productId)
+        {
+            return await _context.Products
+                    .AsNoTracking()
+                    .AsSplitQuery()
+                    .Include(p => p.Category)
+                    .Include(p => p.DiscountType)
+                    .Include(p => p.ProductImages)
+                    .Include(p => p.ProductVariants)
+                        .ThenInclude(pv => pv.ProductVariantOptions)
+                    .Include(p => p.Skus)
+                        .ThenInclude(s => s.SKUJoinOptions)
+                            .ThenInclude(jo => jo.ProductVariantOptions)
+                                .ThenInclude(pvo => pvo.ProductVariant)
+                    .FirstOrDefaultAsync(p => p.Id == productId);
+        }
         public async Task<Product?> GetAllProductDetailsAsync(int productId)
         {
             return await _context.Products
+                    .IgnoreQueryFilters()
                     .AsNoTracking()
                     .AsSplitQuery()
                     .Include(p => p.Category)
@@ -369,6 +424,7 @@ namespace ECommerce.Infrastructure.Repository
         public async Task<IEnumerable<Product>?> GetAllProductsWithMainImageAsync()
         {
             var productsList = await _context.Products
+                .IgnoreQueryFilters()
                 .Where(p => !p.IsDeleted)
                 .Include(p => p.ProductImages.Where(pi => !pi.IsDeleted && pi.IsMain))
                 .ToListAsync();

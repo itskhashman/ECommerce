@@ -89,6 +89,7 @@ namespace ECommerce.Infrastructure.Repository
         public async Task<Order?> GetOrderWithDetailsAsync(int orderId)
         {
             return await _context.Orders
+                 .IgnoreQueryFilters()
                 .AsNoTracking()
                 .Where(o => o.Id == orderId)
                 .Include(o => o.OrderItems)

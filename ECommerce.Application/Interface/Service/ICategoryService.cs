@@ -8,7 +8,7 @@ namespace ECommerce.Application.Interfaces.services
         Task<int?> GetTotalCategoriesAsync();
         Task<IEnumerable<CategoryDto>?> GetAllAsync();
         Task<IEnumerable<CategoryDto>?> GetAllOrderedAsync();
-        Task<IEnumerable<CategoryDto>?> GetAllMainCategoriesAsync();
+        Task<IEnumerable<CategoryDto>?> GetAllMainCategoriesAsync(bool? onlyActive = null);
         Task<IEnumerable<CategoryDto>?> GetAllSubCategoriesAsync();
         Task<IEnumerable<CategoryDto>?> GetSubCategoriesByMainCategoryIdAsync(int mainCategoryId);
         Task<CategoryDto?> GetByIdAsync(int id);
