@@ -205,6 +205,15 @@
                 window.ProductVariantsManager.initWithData(existingVariants, isNestedMode);
             }
         }
+
+        var modal = document.querySelector('.modal');
+        if (modal) {
+            modal.addEventListener('hidden.bs.modal', function () {
+                setTimeout(function () {
+                    location.reload();
+                }, 100);
+            });
+        }
     })();
 
         function setMainImage(radioInput) {

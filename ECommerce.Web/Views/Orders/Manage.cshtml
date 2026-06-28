@@ -47,39 +47,63 @@
                                 </td>
                                 <td class="fw-semibold text-dark">JOD @order.TotalAmount</td>
                                 <td>
-                                    @switch (order.OrderStatusId)
+                                    @if (order.IsDeleted)
                                     {
-                                        case 1:
-                                            <span id="badge-@order.Id" class="badge rounded-pill bg-warning text-dark">@Localizer["StatusPending"]</span>
-                                            break;
-                                        case 2:
-                                            <span id="badge-@order.Id" class="badge rounded-pill bg-info text-dark">@Localizer["StatusConfirmed"]</span>
-                                            break;
-                                        case 3:
-                                            <span id="badge-@order.Id" class="badge rounded-pill bg-primary">@Localizer["StatusShipped"]</span>
-                                            break;
-                                        case 4:
-                                            <span id="badge-@order.Id" class="badge rounded-pill bg-success">@Localizer["StatusDelivered"]</span>
-                                            break;
+                                        <span class="badge rounded-pill bg-danger text-white">Canceled</span>
+                                    }
+                                    else
+                                    {
+                                        @switch (order.OrderStatusId)
+                                        {
+                                            case 1:
+                                                <span id="badge-@order.Id" class="badge rounded-pill bg-warning text-dark">@Localizer["StatusPending"]</span>
+                                                break;
+                                            case 2:
+                                                <span id="badge-@order.Id" class="badge rounded-pill bg-info text-dark">@Localizer["StatusConfirmed"]</span>
+                                                break;
+                                            case 3:
+                                                <span id="badge-@order.Id" class="badge rounded-pill bg-primary">@Localizer["StatusShipped"]</span>
+                                                break;
+                                            case 4:
+                                                <span id="badge-@order.Id" class="badge rounded-pill bg-success">@Localizer["StatusDelivered"]</span>
+                                                break;
+                                        }
                                     }
                                 </td>
                                 <td>
-                                    <select class="form-select form-select-sm border-secondary-subtle" style="width: 140px;"
-                                            onchange="updateOrderStatus(@order.Id, this.value)">
-                                        <option value="1" selected="@(order.OrderStatusId == 1)">@Localizer["StatusPending"]</option>
-                                        <option value="2" selected="@(order.OrderStatusId == 2)">@Localizer["StatusConfirmed"]</option>
-                                        <option value="3" selected="@(order.OrderStatusId == 3)">@Localizer["StatusShipped"]</option>
-                                        <option value="4" selected="@(order.OrderStatusId == 4)">@Localizer["StatusDelivered"]</option>
-                                    </select>
+                                    @if (order.IsDeleted)
+                                    {
+                                        <select class="form-select form-select-sm bg-light text-muted" style="width: 140px;" disabled>
+                                            <option selected>@Localizer["StatusDeleted"]</option>
+                                        </select>
+                                    }
+                                    else
+                                    {
+                                        <select class="form-select form-select-sm border-secondary-subtle" style="width: 140px;"
+                                                onchange="updateOrderStatus(@order.Id, this.value)">
+                                            <option value="1" selected="@(order.OrderStatusId == 1)">@Localizer["StatusPending"]</option>
+                                            <option value="2" selected="@(order.OrderStatusId == 2)">@Localizer["StatusConfirmed"]</option>
+                                            <option value="3" selected="@(order.OrderStatusId == 3)">@Localizer["StatusShipped"]</option>
+                                            <option value="4" selected="@(order.OrderStatusId == 4)">@Localizer["StatusDelivered"]</option>
+                                        </select>
+                                    }
                                 </td>
                                 <td class="@(isArabic ? "ps-4 text-start" : "pe-4 text-end")">
                                     <div class="btn-group gap-2">
                                         <a asp-action="Details" asp-route-id="@order.Id" class="btn btn-sm btn-success shadow-sm">
                                             @Localizer["ViewButton"]
                                         </a>
-                                        <button class="btn btn-sm btn-danger shadow-sm" onclick="cancelOrder(@order.Id)">
+                                        @if (!order.IsDeleted)
+                                        {
+                                        <button class="btn btn-sm btn-danger shadow-sm"  onclick="cancelOrder(@order.Id)">
                                             <i class="bi bi-trash3"></i>
-                                        </button>
+                                            </button>
+                                        } else
+                                        {
+                                            <button class="btn btn-sm btn-danger shadow-sm" disabled onclick="cancelOrder(@order.Id)">
+                                                <i class="bi bi-trash3"></i>
+                                            </button>
+                                        }
                                     </div>
                                 </td>
                             </tr>
@@ -141,7 +165,7 @@
         }
 
         async function cancelOrder(orderId) {
-            if (!confirm("Are you sure you want to cancel and delete this order completely?")) return;
+            if (!confirm("Are you sure you want to cancel this order?")) return;
 
             try {
                 const response = await fetch(`/api/Order/Delete/${orderId}`, {
@@ -151,13 +175,32 @@
                 const result = await response.json();
                 if (response.ok && result.success) {
                     const rowElement = document.getElementById(`order-row-${orderId}`);
-                    dataTableInstance.row($(rowElement)).remove().draw(false);
+
+                    const statusTd = rowElement.cells[4];
+                    const selectTd = rowElement.cells[5];
+                    const actionsTd = rowElement.cells[6];
+
+                    statusTd.innerHTML = `<span class="badge rounded-pill bg-danger text-white">Canceled</span>`;
+
+                    selectTd.innerHTML = `
+                        <select class="form-select form-select-sm bg-light text-muted" style="width: 140px;" disabled>
+                            <option selected>@Localizer["StatusDeleted"]</option>
+                        </select>
+                    `;
+
+                    const deleteBtn = actionsTd.querySelector('button');
+                    if (deleteBtn) {
+                        deleteBtn.setAttribute('disabled', 'disabled');
+                        deleteBtn.removeAttribute('onclick');
+                    }
+                    dataTableInstance.row($(rowElement)).invalidate().draw(false);
+
                 } else {
                     alert("Error: " + result.message);
                 }
             } catch (err) {
                 console.error(err);
-                alert("Failed to delete order entry record.");
+                alert("Failed to cancel order record.");
             }
         }
     </script>

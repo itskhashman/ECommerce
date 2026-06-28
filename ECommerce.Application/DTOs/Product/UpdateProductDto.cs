@@ -27,7 +27,8 @@ namespace ECommerce.Application.DTOs.Products
         [MaxLength(30)]
         public string NameEn { get; set; } = null!;
 
-        [RegularExpression(@"^[\u0600-\u06FF\x20-\x40\x5B-\x60\x7B-\x7E]+$", ErrorMessage = "The Description Should contain Arabic letters, numbers, and symbols only")]
+        [RegularExpression(@"^(?=.*[\u0600-\u06FF])[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FFA-Za-z0-9\s!@#$%^&*()_+=\-`~[\]{}|;':"",./<>?]+$",
+        ErrorMessage = "The Description must contain Arabic letters, but can also include English letters, numbers, and symbols.")]
         [Required(ErrorMessage = "Description (Arabic) is required")]
         public string DescriptionAr { get; set; } = null!;
 

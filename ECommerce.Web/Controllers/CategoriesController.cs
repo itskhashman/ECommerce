@@ -129,7 +129,7 @@ namespace ECommerce.Web.Controllers
                 if (model.ImageFile != null && model.ImageFile.Length > 0)
                 {
                     string safeName = string.IsNullOrWhiteSpace(model.NameEn) ? "Category" : model.NameEn;
-                    string customName = $"{safeName}-{model.Id}";
+                    string customName = $"{safeName}-{model.Id}-{Guid.NewGuid():N}";
 
                     string fileUrl = await _fileStorageService.UploadFileAsync(model.ImageFile, "categories", customName);
 

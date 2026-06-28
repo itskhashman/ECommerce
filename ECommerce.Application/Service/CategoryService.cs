@@ -16,21 +16,25 @@ namespace ECommerce.Application.Service
             _categoryRepository = categoryRepository;
             _mapper = mapper;
         }
-        public async Task<Dictionary<int, CategoryDto>?> GetTopCategoriesAsync()
+        public async Task<IEnumerable<CategoryDto>?> GetTopCategoriesAsync()
         {
-            var topCategories = await _categoryRepository.GetTopCategoriesAsync();
+            var topCategoriesDict = await _categoryRepository.GetTopCategoriesAsync();
+            if (topCategoriesDict == null || !topCategoriesDict.Any()) return null;
 
-            if (topCategories == null) return null;
+            var categoryIds = topCategoriesDict.Keys.ToList();
+            var allCategories = await _categoryRepository.GetAllAsync();
 
-            return topCategories.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new CategoryDto
-                {
-                    Id = kvp.Value.Id,
-                    NameEn = kvp.Value.NameEn,
-                    NameAr = kvp.Value.NameAr,
-                }
-            );
+            var categories = allCategories
+                .Where(c => categoryIds.Contains(c.Id));
+
+            return categories.Select(p => new CategoryDto
+            {
+                Id = p.Id,
+                NameAr = p.NameAr,
+                NameEn = p.NameEn,
+                TotalSold = topCategoriesDict.ContainsKey(p.Id) ? topCategoriesDict[p.Id] : 0
+            })
+            .OrderByDescending(p => p.TotalSold);
         }
         public async Task<int?> GetTotalCategoriesAsync()
         {

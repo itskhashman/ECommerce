@@ -117,15 +117,37 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="ManageCategoriesTitle" xml:space="preserve"><value>إدارة الأقسام</value></data>
-  <data name="ManageCategoriesSubtitle" xml:space="preserve"><value>إدارة أقسام المنتجات المختلفة المتاحة على التطبيق</value></data>
-  <data name="AddCategoryButton" xml:space="preserve"><value>إضافة قسم جديد</value></data>
-  <data name="CategoryNameColumn" xml:space="preserve"><value>اسم القسم</value></data>
-  <data name="CategoryImageColumn" xml:space="preserve"><value>الصورة التعبيرية</value></data>
-  <data name="ActiveStatusColumn" xml:space="preserve"><value>حالة التفعيل</value></data>
-  <data name="ActionsColumn" xml:space="preserve"><value>الإجراءات</value></data>
-  <data name="StatusActive" xml:space="preserve"><value>نشط</value></data>
-  <data name="StatusInactive" xml:space="preserve"><value>غير نشط</value></data>
-  <data name="DeleteCategoryConfirmation" xml:space="preserve"><value>هل أنت متأكد من رغبتك في حذف هذا القسم؟</value></data>
-	
+  <data name="ManageCategoriesTitle" xml:space="preserve">
+    <value>إدارة الأقسام</value>
+  </data>
+  <data name="ManageCategoriesSubtitle" xml:space="preserve">
+    <value>إدارة أقسام المنتجات المختلفة المتاحة على التطبيق</value>
+  </data>
+  <data name="AddCategoryButton" xml:space="preserve">
+    <value>إضافة قسم جديد</value>
+  </data>
+  <data name="CategoryNameColumn" xml:space="preserve">
+    <value>اسم القسم</value>
+  </data>
+  <data name="CategoryImageColumn" xml:space="preserve">
+    <value>الصورة التعبيرية</value>
+  </data>
+  <data name="ActiveStatusColumn" xml:space="preserve">
+    <value>حالة التفعيل</value>
+  </data>
+  <data name="ActionsColumn" xml:space="preserve">
+    <value>الإجراءات</value>
+  </data>
+  <data name="StatusActive" xml:space="preserve">
+    <value>نشط</value>
+  </data>
+  <data name="StatusInactive" xml:space="preserve">
+    <value>غير نشط</value>
+  </data>
+  <data name="DeleteCategoryConfirmation" xml:space="preserve">
+    <value>هل أنت متأكد من رغبتك في حذف هذا القسم؟</value>
+  </data>
+  <data name="ManageCategoryTitle" xml:space="preserve">
+    <value />
+  </data>
 </root>

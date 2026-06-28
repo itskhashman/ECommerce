@@ -24,24 +24,25 @@ namespace ECommerce.Infrastructure.Repository
                 .Where(c => !c.IsDeleted && c.Id == id)
                 .FirstOrDefaultAsync();
         }
-        public async Task<Dictionary<int, Category>> GetTopCategoriesAsync()
+        public async Task<Dictionary<int, int>> GetTopCategoriesAsync()
         {
             var topCategoriesData = await _context.OrderItems
+                .Where(oi => !oi.IsDeleted)
                 .GroupBy(oi => oi.Sku.Product.CategoryId)
                 .OrderByDescending(group => group.Sum(oi => oi.Quantity))
                 .Take(5)
                 .Select(group => new
                 {
-                    TotalSold = group.Sum(oi => oi.Quantity),
-                    Category = group.Select(oi => oi.Sku.Product.Category).FirstOrDefault()
+                    CategoryId = group.Key,
+                    TotalSold = group.Sum(oi => oi.Quantity)
                 })
                 .ToListAsync();
 
             return topCategoriesData
-                .Where(x => x.Category != null)
+                .Where(x => x.CategoryId != null)
                 .ToDictionary(
-                    x => x.TotalSold,
-                    x => x.Category!
+                    x => x.CategoryId!,
+                    x => x.TotalSold   
                 );
         }
         public async Task<int> GetTotalCategoriesAsync()

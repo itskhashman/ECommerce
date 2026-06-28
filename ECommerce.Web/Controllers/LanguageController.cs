@@ -1,10 +1,12 @@
 ﻿
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 
 public class LanguageController : Controller
 {
     [HttpPost]
+    [AllowAnonymous]
     public IActionResult SetLanguage(string culture, string returnUrl)
     {
         var cookieValue = CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(culture));

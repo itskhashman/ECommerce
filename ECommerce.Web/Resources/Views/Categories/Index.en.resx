@@ -117,15 +117,37 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-	<data name="ManageCategoriesTitle" xml:space="preserve"><value>Manage Categories</value></data>
-	<data name="ManageCategoriesSubtitle" xml:space="preserve"><value>Manage your application product categories</value></data>
-	<data name="AddCategoryButton" xml:space="preserve"><value>Add Category</value></data>
-	<data name="CategoryNameColumn" xml:space="preserve"><value>Name</value></data>
-	<data name="CategoryImageColumn" xml:space="preserve"><value>Image</value></data>
-	<data name="ActiveStatusColumn" xml:space="preserve"><value>Active Status</value></data>
-	<data name="ActionsColumn" xml:space="preserve"><value>Actions</value></data>
-	<data name="StatusActive" xml:space="preserve"><value>Active</value></data>
-	<data name="StatusInactive" xml:space="preserve"><value>Inactive</value></data>
-	<data name="DeleteCategoryConfirmation" xml:space="preserve"><value>Are you sure you want to delete this category?</value></data>
-	
+  <data name="ManageCategoriesTitle" xml:space="preserve">
+    <value>Manage Categories</value>
+  </data>
+  <data name="ManageCategoriesSubtitle" xml:space="preserve">
+    <value>Manage your application product categories</value>
+  </data>
+  <data name="AddCategoryButton" xml:space="preserve">
+    <value>Add Category</value>
+  </data>
+  <data name="CategoryNameColumn" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="CategoryImageColumn" xml:space="preserve">
+    <value>Image</value>
+  </data>
+  <data name="ActiveStatusColumn" xml:space="preserve">
+    <value>Active Status</value>
+  </data>
+  <data name="ActionsColumn" xml:space="preserve">
+    <value>Actions</value>
+  </data>
+  <data name="StatusActive" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="StatusInactive" xml:space="preserve">
+    <value>Inactive</value>
+  </data>
+  <data name="DeleteCategoryConfirmation" xml:space="preserve">
+    <value>Are you sure you want to delete this category?</value>
+  </data>
+  <data name="ManageCategoryTitle" xml:space="preserve">
+    <value />
+  </data>
 </root>

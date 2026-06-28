@@ -153,4 +153,7 @@
   <data name="Categories" xml:space="preserve">
     <value>الأقسام</value>
   </data>
+  <data name="MyAccount" xml:space="preserve">
+    <value>حسابي</value>
+  </data>
 </root>

@@ -339,7 +339,7 @@ namespace ECommerce.Infrastructure.Repository
                     .ThenInclude(s => s.SKUJoinOptions.Where(i => !i.IsDeleted))
                 .FirstOrDefaultAsync(p => p.Id == existing.Id && !p.IsDeleted);
         }
-        public async Task<Dictionary<int, Product>> GetTopProductsAsync()
+        public async Task<Dictionary<int, int>> GetTopProductsAsync()
         {
             var topProductsData = await _context.OrderItems
                 .Where(oi => !oi.IsDeleted)
@@ -356,8 +356,8 @@ namespace ECommerce.Infrastructure.Repository
             return topProductsData
                 .Where(x => x.Product != null)
                 .ToDictionary(
-                    x => x.TotalSold,
-                    x => x.Product!
+                    x => x.Product.Id,
+                    x => x.TotalSold!
                 );
         }
         public async Task<IEnumerable<Product>?> GetNewestProductsAsync()
@@ -366,7 +366,7 @@ namespace ECommerce.Infrastructure.Repository
                 .Include(p => p.DiscountType)
                 .Include(p => p.ProductImages)
                 .OrderBy(p => p.CreatedAt)
-                .Take(10)
+                .Take(8)
                 .ToListAsync();
 
             return products;

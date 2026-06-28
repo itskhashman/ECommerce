@@ -5,6 +5,7 @@
 
 @{
     var isRtl = System.Globalization.CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = Localizer["ManageUsers"];
 }
 
 <div class="container py-4" dir="@(isRtl ? "rtl" : "ltr")">

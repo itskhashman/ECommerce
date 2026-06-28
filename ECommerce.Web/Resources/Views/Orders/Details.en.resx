@@ -171,4 +171,16 @@
   <data name="BackToOrdersButton" xml:space="preserve">
     <value>Back to Orders</value>
   </data>
+  <data name="OrderAddressHeading" xml:space="preserve">
+    <value>Shipping Address</value>
+  </data>
+  <data name="LabelCity" xml:space="preserve">
+    <value>City</value>
+  </data>
+  <data name="LabelStreet" xml:space="preserve">
+    <value>Street Address</value>
+  </data>
+  <data name="LabelPostalCode" xml:space="preserve">
+    <value>Postal Code</value>
+  </data>
 </root>

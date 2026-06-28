@@ -14,6 +14,7 @@ namespace ECommerce.Application.DTOs.Products
         public int CategoryId { get; set; }
         public string? CategoryNameEn { get; set; }
         public string? CategoryNameAr { get; set; }
+        public int? TotalSold { get; set; }
         public UserDto? User { get; set; }
 
         [Required]

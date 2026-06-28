@@ -15,6 +15,10 @@ public class AccountController : Controller
     [AllowAnonymous]
     public IActionResult Register()
     {
+        if (User.Identity != null && User.Identity.IsAuthenticated)
+        {
+            return RedirectToAction("AccessDenied");
+        }
         return View();
     }
     [HttpPost]
@@ -67,6 +71,15 @@ public class AccountController : Controller
     [AllowAnonymous]
     public IActionResult Login(string returnUrl = null)
     {
+        if (User.Identity != null && User.Identity.IsAuthenticated)
+        {
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+            {
+                return Redirect(returnUrl);
+            }
+
+            return RedirectToAction("AccessDenied");
+        }
         ViewBag.ReturnUrl = returnUrl;
         return View();
     }

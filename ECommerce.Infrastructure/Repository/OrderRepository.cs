@@ -67,8 +67,8 @@ namespace ECommerce.Infrastructure.Repository
         }
         public async Task<IEnumerable<Order>?> GetAllOrdersAsync()
         {
-            var orders = await _context.Orders.
-                Where(o => !o.IsDeleted)
+            var orders = await _context.Orders
+                .IgnoreQueryFilters()
                 .Include(o => o.User)
                 .ToListAsync();
             return orders;
@@ -97,6 +97,8 @@ namespace ECommerce.Infrastructure.Repository
                         .ThenInclude(s => s.Product)
                             .ThenInclude(p => p.ProductImages)
                 .Include(o => o.OrderStatus)
+                .Include(o => o.Address)
+                    .ThenInclude(a => a.City)
                 .FirstOrDefaultAsync();
         }
         public async Task<Order?> CreateOrderByUserIdAsync(int userId, Order order)
@@ -114,15 +116,39 @@ namespace ECommerce.Infrastructure.Repository
         }
         public async Task<Order?> DeleteOrderAsync(int orderId)
         {
-            var order = await _context.Orders.FindAsync(orderId);
+            var order = await _context.Orders
+                .IgnoreQueryFilters()
+                .Include(o => o.OrderItems)
+                    .ThenInclude(oi => oi.Sku)
+                .FirstOrDefaultAsync(o => o.Id == orderId);
+
             if (order == null)
             {
                 return null;
             }
+
+            if (order.IsDeleted)
+            {
+                return order;
+            }
+            foreach (var item in order.OrderItems)
+            {
+                if (item.Sku != null && !item.Sku.IsDeleted)
+                {
+                    var sku = await _context.Skus.FindAsync(item.SkuId);
+
+                    sku.Stock += item.Quantity;
+
+                    await _context.SaveChangesAsync();
+                }
+            }
+
             order.IsDeleted = true;
-            var result = _context.Orders.Update(order);
+            _context.Orders.Update(order);
+
             await _context.SaveChangesAsync();
-            return result.Entity;
+
+            return order;
         }
         public async Task<Order?> UpdateOrderStateAsync(int orderId, int orderStatusId)
         {
