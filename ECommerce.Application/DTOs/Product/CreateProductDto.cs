@@ -30,12 +30,9 @@ namespace ECommerce.Application.DTOs.Products
         [RegularExpression(@"^(?=.*[a-zA-Z])[\x20-\x7E]+$", ErrorMessage = "The Description must contain at least one English letter, and use only English letters, numbers, and symbols.")]
         [Required(ErrorMessage = "Description (English) is required")]
         public string DescriptionEn { get; set; } = null!;
-        public bool HasNestedVariants { get; set; }
-
+        public bool HasNestedVariants { get; set; } 
         public List<SimpleVariantDto> SimpleProductVariants { get; set; } = new();
-
         public List<NestedVariantDto> NestedProductVariants { get; set; } = new();
-
         public List<IFormFile>? ImageFiles { get; set; }
         public int? DiscountTypeId { get; set; }
         public string? DiscountTypeName { get; set; }

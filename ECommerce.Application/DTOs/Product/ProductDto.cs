@@ -40,8 +40,8 @@ namespace ECommerce.Application.DTOs.Products
         public bool HasNestedVariants { get; set; }
         public ICollection<ProductImageDto> ProductImages { get; set; } = new List<ProductImageDto>();
         public ICollection<ProductVariantDto> ProductVariants { get; set; } = new List<ProductVariantDto>();
-        public List<SimpleVariantDto> SimpleProductVariants { get; set; } = new();
-        public List<NestedVariantDto> NestedProductVariants { get; set; } = new();
+        public ICollection<SimpleVariantDto> SimpleProductVariants { get; set; } = new List<SimpleVariantDto>();
+        public ICollection<NestedVariantDto> NestedProductVariants { get; set; } = new List<NestedVariantDto>();
         public ICollection<SkuDto> Skus { get; set; } = new List<SkuDto>();
     }
 }

@@ -2,10 +2,10 @@
 {
     public interface IGenericService<T> where T : class
     {
-        Task<T?> GetByIDAsync(int id);
-        Task<IEnumerable<T>> GetAllAsync();
-        Task<T> AddAsync(T entity);
-        Task<T> UpdateAsync(T entity);
-        Task DeleteAsync(int id);
+        public Task<T?> GetByIDAsync(int id);
+        public Task<IEnumerable<T>> GetAllAsync();
+        public Task<T> AddAsync(T entity);
+        public Task<T> UpdateAsync(T entity);
+        public Task DeleteAsync(int id);
     }
 }

@@ -19,7 +19,6 @@ namespace ECommerce.Application.DTOs.Category
         public IFormFile? ImageFile { get; set; }
         public string? ImageUrl { get; set; }
         public int? ParentCategoryId { get; set; }
-        [Required(ErrorMessage = "The Category Activity should be choosen")]
         public bool IsActive { get; set; } = true;
     }
 }

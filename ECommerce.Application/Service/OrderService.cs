@@ -26,7 +26,6 @@ namespace ECommerce.Application.Service
         {
             return await _orderRepository.GetTotalOrdersAsync();
         }
-
         public async Task<int?> GetTotalPendingAsync()
         {
             return await _orderRepository.GetTotalPendingAsync();

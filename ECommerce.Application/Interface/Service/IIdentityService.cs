@@ -5,7 +5,7 @@ namespace ECommerce.Application.Interface.Service
 {
     public interface IIdentityService
     {
-        Task<bool> RegisterAsync(
+        public Task<bool> RegisterAsync(
                 string username, string email, string password,
                 string firstNameAr, string middleNameAr, string lastNameAr,
                 string firstNameEn, string middleNameEn, string lastNameEn,

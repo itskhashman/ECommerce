@@ -35,19 +35,15 @@ namespace ECommerce.Application.DTOs.Products
         [RegularExpression(@"^(?=.*[a-zA-Z])[\x20-\x7E]+$", ErrorMessage = "The Description must contain at least one English letter, and use only English letters, numbers, and symbols.")]
         [Required(ErrorMessage = "Description (English) is required")]
         public string DescriptionEn { get; set; } = null!;
-
         public List<IFormFile>? ImageFiles { get; set; }
-
         public int? DiscountTypeId { get; set; }
         public string? DiscountTypeName { get; set; }
         public decimal? DiscountAmount { get; set; }
         public bool IsActive { get; set; } = true;
-
-        public List<ProductVariantDto> ProductVariants { get; set; } = new();
-        public List<SimpleVariantDto> SimpleProductVariants { get; set; } = new();
-        public List<NestedVariantDto> NestedProductVariants { get; set; } = new();
+        public ICollection<ProductVariantDto> ProductVariants { get; set; } = new List<ProductVariantDto>();
+        public ICollection<SimpleVariantDto> SimpleProductVariants { get; set; } = new List<SimpleVariantDto>();
+        public ICollection<NestedVariantDto> NestedProductVariants { get; set; } = new List<NestedVariantDto>();
         public bool HasNestedVariants { get; set; }
-
         public ICollection<ProductImageDto> ProductImages { get; set; } = new List<ProductImageDto>();
         public ICollection<SkuDto> Skus { get; set; } = new List<SkuDto>();
     }
