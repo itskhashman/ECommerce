@@ -19,8 +19,7 @@ namespace ECommerce.Application.DTOs.Dashboard
         public int? OrdersDelivered { get; set; }
         public int? OrdersCancelled { get; set; }
         public IEnumerable<OrderDto?> RecentOrders { get; set; }
-        public Dictionary<int,ProductDto> TopProducts { get; set; }
-        public Dictionary<int, CategoryDto> TopCategories { get; set; }
-
+        public IEnumerable<ProductDto?>  TopProducts { get; set; }
+        public IEnumerable<CategoryDto?> TopCategories { get; set; }
     }
 }

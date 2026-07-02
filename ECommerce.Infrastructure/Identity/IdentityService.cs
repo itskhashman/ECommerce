@@ -29,6 +29,21 @@ namespace ECommerce.Infrastructure.Identity
         string firstNameEn, string middleNameEn, string lastNameEn,
         string phone, int roleId, string roleName)
         {
+            var existingUser = await _userRepository.GetUserByEmailAsync(email);
+            if (existingUser != null)
+            {
+                throw new ApplicationException("An account with this email address already exists.");
+            }
+
+
+            var existingName = await _userManager.FindByNameAsync(username);
+            if (existingName != null)
+            {
+                throw new ApplicationException("This username is already taken.");
+            }
+
+            await _userRepository.BeginTransactionAsync();
+
             var identityUser = new ApplicationUser
             {
                 UserName = username,
@@ -65,12 +80,12 @@ namespace ECommerce.Infrastructure.Identity
                     await _userManager.AddToRoleAsync(identityUser, roleName);
 
                     await _userRepository.AssignRoleToUserAsync(domainUser.Id, roleId);
-
+                    await _userRepository.CommitTransactionAsync();
                     return true;
                 }
                 catch (Exception)
                 {
-                    await _userManager.DeleteAsync(identityUser);
+                    await _userRepository.RollbackTransactionAsync();
                     throw;
                 }
             }
@@ -127,9 +142,20 @@ namespace ECommerce.Infrastructure.Identity
             return false;
         }
 
-public async Task LogoutAsync()
-{
-    await _signInManager.SignOutAsync();
-}
+        public async Task LogoutAsync()
+        {
+            await _signInManager.SignOutAsync();
+        }
+
+        public async Task<bool> IsInRoleByEmailAsync(string email, string roleName)
+        {
+            var identityUser = await _userManager.FindByEmailAsync(email);
+            if (identityUser == null)
+            {
+                return false;
+            }
+
+            return await _userManager.IsInRoleAsync(identityUser, roleName);
+        }
     }
 }

@@ -14,6 +14,7 @@ namespace ECommerce.Application.DTOs.Products
         public int CategoryId { get; set; }
         public string? CategoryNameEn { get; set; }
         public string? CategoryNameAr { get; set; }
+        public int? TotalSold { get; set; }
         public UserDto? User { get; set; }
 
         [Required]
@@ -32,14 +33,15 @@ namespace ECommerce.Application.DTOs.Products
 
         public int? DiscountTypeId { get; set; }
         public DiscountTypeDto? DiscountType { get; set; }
+        [Range(1, double.MaxValue, ErrorMessage = "DiscountAmount must be greater than 0.")]
         public decimal? DiscountAmount { get; set; }
 
         public bool IsActive { get; set; } = true;
         public bool HasNestedVariants { get; set; }
         public ICollection<ProductImageDto> ProductImages { get; set; } = new List<ProductImageDto>();
         public ICollection<ProductVariantDto> ProductVariants { get; set; } = new List<ProductVariantDto>();
-        public List<SimpleVariantDto> SimpleProductVariants { get; set; } = new();
-        public List<NestedVariantDto> NestedProductVariants { get; set; } = new();
+        public ICollection<SimpleVariantDto> SimpleProductVariants { get; set; } = new List<SimpleVariantDto>();
+        public ICollection<NestedVariantDto> NestedProductVariants { get; set; } = new List<NestedVariantDto>();
         public ICollection<SkuDto> Skus { get; set; } = new List<SkuDto>();
     }
 }

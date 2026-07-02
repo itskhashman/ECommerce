@@ -21,8 +21,8 @@ namespace ECommerce.Application.Service
             _productService = productService;
         }
         public async Task<HomeDto> GetHomeDataAsync()
-        {
-            var categories = await _categoryService.GetAllOrderedAsync();
+        {         
+            var categories = await _categoryService.GetAllMainCategoriesAsync(true);
             var newProducts = await _productService.GetNewestProductsAsync();
             var homeData = new HomeDto
             {

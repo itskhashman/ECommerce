@@ -43,7 +43,6 @@ namespace ECommerce.Infrastructure.Repository
                 .Where(wi => wi.Wishlist.UserId == userId && !wi.IsDeleted)
                 .ExecuteUpdateAsync(s => s.SetProperty(b => b.IsDeleted, true));
             await _context.SaveChangesAsync();
-
         }
         public async Task<Wishlist?> GetWishlistByUserIdAsync(int userId)
         {

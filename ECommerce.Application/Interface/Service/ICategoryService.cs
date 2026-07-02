@@ -4,19 +4,16 @@ namespace ECommerce.Application.Interfaces.services
 {
     public interface ICategoryService
     {
-        public Task<Dictionary<int, CategoryDto>?> GetTopCategoriesAsync();
-        Task<int?> GetTotalCategoriesAsync();
-        Task<IEnumerable<CategoryDto>?> GetAllAsync();
-        Task<IEnumerable<CategoryDto>?> GetAllOrderedAsync();
-        Task<IEnumerable<CategoryDto>?> GetAllMainCategoriesAsync();
-        Task<IEnumerable<CategoryDto>?> GetAllSubCategoriesAsync();
-        Task<IEnumerable<CategoryDto>?> GetSubCategoriesByMainCategoryIdAsync(int mainCategoryId);
-        Task<CategoryDto?> GetByIdAsync(int id);
-
-        Task<CategoryDto> CreateAsync(CreateCategoryDto dto);
-
-        Task<CategoryDto> UpdateAsync(UpdateCategoryDto dto);
-
-        Task DeleteAsync(int id);
+        public Task<IEnumerable<CategoryDto>?> GetTopCategoriesAsync();
+        public Task<int?> GetTotalCategoriesAsync();
+        public Task<IEnumerable<CategoryDto>?> GetAllAsync();
+        public Task<IEnumerable<CategoryDto>?> GetAllOrderedAsync();
+        public Task<IEnumerable<CategoryDto>?> GetAllMainCategoriesAsync(bool? onlyActive = null);
+        public Task<IEnumerable<CategoryDto>?> GetAllSubCategoriesAsync();
+        public Task<IEnumerable<CategoryDto>?> GetSubCategoriesByMainCategoryIdAsync(int mainCategoryId);
+        public Task<CategoryDto?> GetByIdAsync(int id);
+        public Task<CategoryDto> CreateAsync(CreateCategoryDto dto);
+        public Task<CategoryDto> UpdateAsync(UpdateCategoryDto dto);
+        public Task DeleteAsync(int id);
     }
 }

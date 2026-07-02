@@ -9,11 +9,9 @@ namespace ECommerce.Application.DTOs.Sku
         [Required]
         [MaxLength(50)]
         public string SkuCode { get; set; } = null!;
-        [Required]
+        [Range(0, double.MaxValue, ErrorMessage = "Price cannot be negative.")]
         public decimal Price { get; set; }
-        [Required]
         public int Stock { get; set; }
-        [Required]
         public bool IsActive { get; set; } = true;
         public decimal? Weight { get; set; }
         public int? LowStockThreshold { get; set; }

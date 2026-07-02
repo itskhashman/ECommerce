@@ -15,52 +15,53 @@ function getSimpleVariantCardTemplate(index, id = 0, nameEn = "", nameAr = "") {
                 <div class="row align-items-center mb-3">
                     <div class="col-md-6">
                         <label class="form-label small fw-bold text-secondary">Variant Type Name (EN)</label>
-                        <input type="text" data-simple-type="NameEn" class="form-control form-control-sm" value="${nameEn}" placeholder="e.g. Color" required />
+                        <input type="text" data-simple-type="NameEn" class="form-control form-control-sm" value="${nameEn}" pattern="[A-Za-z0-9 \s]+" title="English letters and numbers only" placeholder="e.g. Color" />
                     </div>
                     <div class="col-md-6">
                         <label class="form-label small fw-bold text-secondary text-end d-block">اسم نوع المتغير (عربي)</label>
-                        <input type="text" data-simple-type="NameAr" class="form-control form-control-sm text-end" value="${nameAr}" placeholder="مثال: اللون" required dir="rtl" />
+                        <input type="text" data-simple-type="NameAr" class="form-control form-control-sm text-end" value="${nameAr}"
+                         pattern="(?=.*[\u0600-\u06FF])[\u0600-\u06FF\u0750-\u077FA-Za-z0-9 \s]+"
+                        title="Must contain at least one Arabic letter. English letters and numbers are also allowed."  placeholder="مثال: اللون" dir="rtl" />
                     </div>
                 </div>
                 <div class="border rounded p-3 bg-light">
                     <span class="small fw-bold text-dark d-block mb-3">Options, Prices & Stock</span>
                     <div class="simple-options-container mb-2" id="simple_options_container_${index}"></div>
                     <div class="input-group input-group-sm mt-2" style="max-width: 650px;">
-                        <input type="text" class="form-control" id="simple_input_en_${index}" placeholder="Option (EN) e.g Red" />
-                        <input type="text" class="form-control text-end" id="simple_input_ar_${index}" placeholder="الخيار (عربي) مثال: أحمر" dir="rtl" />
-                        <input type="number" class="form-control" id="simple_input_price_${index}" placeholder="Price" min="0" step="0.01" value="0.00" style="max-width: 85px;" />
-                        <input type="number" class="form-control" id="simple_input_stock_${index}" placeholder="Stock" min="0" value="0" style="max-width: 75px;" />
+                        <input type="text" class="form-control" id="simple_input_en_${index}" pattern="[A-Za-z0-9 \s]+" title="English letters and numbers only" placeholder="Option (EN) e.g Red" />
+                        <input type="text" class="form-control text-end" id="simple_input_ar_${index}" pattern="(?=.*[\u0600-\u06FF])[\u0600-\u06FF\u0750-\u077FA-Za-z0-9 \s]+"
+                        title="Must contain at least one Arabic letter. English letters and numbers are also allowed." placeholder="الخيار (عربي) مثال: أحمر" dir="rtl" />
+                        <input type="number" class="form-control" id="simple_input_price_${index}" placeholder="Price" min="0.01" step="0.01" value="0.01" style="max-width: 85px;" />
+                        <input type="number" class="form-control" id="simple_input_stock_${index}" placeholder="Stock" min="1" value="1" style="max-width: 75px;" />
                         <button class="btn btn-secondary" type="button" onclick="window.ProductVariantsManager.addSimpleOption(${index})">Add Option</button>
                     </div>
                 </div>
             </div>
         </div>`;
 }
-function getSimpleOptionRowTemplate(valueEn, valueAr, price = 0, stock = 0, id = 0, parentVariantId = 0) {
-    console.log("parentVariantId:", parentVariantId);
 
+function getSimpleOptionRowTemplate(valueEn, valueAr, price = 0, stock = 0, id = 0, parentVariantId = 0) {
     return `
             <div class="row g-2 align-items-center mb-2 bg-white p-2 rounded simple-option-row border mx-0">
-                <div class="col-sm-3"><input type="text" data-simple-opt-type="NameEn" class="form-control form-control-sm" value="${valueEn}" required /></div>
-                <div class="col-sm-3"><input type="text" data-simple-opt-type="NameAr" class="form-control form-control-sm text-end" value="${valueAr}" required dir="rtl" /></div>
+                <div class="col-sm-3"><input type="text" data-simple-opt-type="NameEn" class="form-control form-control-sm" value="${valueEn}" pattern="[A-Za-z0-9 \s]+" title="English letters and numbers only" /></div>
+                <div class="col-sm-3"><input type="text" data-simple-opt-type="NameAr" class="form-control form-control-sm text-end" value="${valueAr}" pattern="(?=.*[\u0600-\u06FF])[\u0600-\u06FF\u0750-\u077FA-Za-z0-9 \s]+"
+                title="Must contain at least one Arabic letter. English letters and numbers are also allowed."dir="rtl" /></div>
                 <div class="col-sm-3 col-5">
                     <div class="input-group input-group-sm">
                         <span class="input-group-text">JOD</span>
-                        <input type="number" data-simple-opt-type="Price" class="form-control" value="${price}" min="0" step="0.01" required />
+                        <input type="number" data-simple-opt-type="Price" class="form-control" value="${price}" min="0" step="0.01" />
                     </div>
                 </div>
-                <div class="col-sm-2 col-5"><input type="number" data-simple-opt-type="Stock" class="form-control form-control-sm" value="${stock}" min="0" required /></div>
+                <div class="col-sm-2 col-5"><input type="number" data-simple-opt-type="Stock" class="form-control form-control-sm" value="${stock}" min="0" /></div>
                 <div class="col-sm-1 col-2 text-end">
                     <input type="hidden" data-simple-opt-type="Id" value="${id}" />
                     <input type="hidden" data-simple-opt-type="ProductVariantId" value="${parentVariantId}" />
-
                     <button type="button" class="btn btn-sm text-danger p-0" onclick="this.closest('.simple-option-row').remove(); window.ProductVariantsManager.reindex();">
                         <i class="bi bi-trash"></i>
                     </button>
                 </div>
             </div>`;
 }
-
 
 function getNestedVariantCardTemplate(index, id = 0, nameEn = "", nameAr = "") {
     return `
@@ -71,26 +72,28 @@ function getNestedVariantCardTemplate(index, id = 0, nameEn = "", nameAr = "") {
                         <i class="bi bi-trash"></i> Remove
                     </button>
                 </div>
-
                 <div class="card-body p-3">
                     <input type="hidden" data-name-type="Id" value="${id}" />
                     <div class="row align-items-center mb-3">
                         <div class="col-md-6">
                             <label class="form-label small fw-bold text-secondary">Variant Type Name (EN)</label>
-                            <input type="text" data-name-type="NameEn" class="form-control form-control-sm" value="${nameEn}" placeholder="e.g. Storage" required />
+                            <input type="text" data-name-type="NameEn" class="form-control form-control-sm" value="${nameEn}"
+                             pattern="[A-Za-z0-9 \s]+" title="English letters and numbers only" placeholder="e.g. Storage" />
                         </div>
                         <div class="col-md-6">
                             <label class="form-label small fw-bold text-secondary text-end d-block">Variant Type Name (AR)</label>
-                            <input type="text" data-name-type="NameAr" class="form-control form-control-sm text-end" value="${nameAr}" placeholder="مثال: المساحة التخزينية" required dir="rtl" />
+                            <input type="text" data-name-type="NameAr" class="form-control form-control-sm text-end" value="${nameAr}"
+                             pattern="(?=.*[\u0600-\u06FF])[\u0600-\u06FF\u0750-\u077FA-Za-z0-9 \s]+"
+                            title="Must contain at least one Arabic letter. English letters and numbers are also allowed." dir="rtl"  placeholder="مثال: المساحة التخزينية"/>
                         </div>
                     </div>
-
                     <div class="border rounded p-3 bg-light">
                         <span class="small fw-bold text-dark d-block mb-2">Add Main Options</span>
                         <div class="main-options-container" id="main_options_container_${index}"></div>
                         <div class="input-group input-group-sm mt-2" style="max-width: 500px;">
-                            <input type="text" class="form-control" id="main_input_en_${index}" placeholder="Value (EN) e.g. 256GB" />
-                            <input type="text" class="form-control text-end" id="main_input_ar_${index}" placeholder="Value (AR)" dir="rtl" />
+                            <input type="text" class="form-control" id="main_input_en_${index}" pattern="[A-Za-z0-9 \s]+" title="English letters and numbers only" placeholder="Value (EN) e.g. 256GB" />
+                            <input type="text" class="form-control text-end" id="main_input_ar_${index}" pattern="(?=.*[\u0600-\u06FF])[\u0600-\u06FF\u0750-\u077FA-Za-z0-9 \s]+"
+                            title="Must contain at least one Arabic letter. English letters and numbers are also allowed." placeholder="Value (AR)" dir="rtl" />
                             <button class="btn btn-primary" type="button" onclick="window.ProductVariantsManager.addMainOption(${index})">Add Main Option</button>
                         </div>
                     </div>
@@ -110,13 +113,13 @@ function getMainOptionTemplate(variantCardId, optionIdx, valueEn, valueAr, id = 
                 <input type="hidden" data-opt-type="ProductVariantId" value="0" />
                 <input type="text" data-opt-type="NameEn" class="d-none" value="${valueEn}" />
                 <input type="text" data-opt-type="NameAr" class="d-none" value="${valueAr}" />
-
                 <div class="ps-3 border-start border-3 border-info bg-light p-2 rounded">
                     <span class="small fw-bold text-info d-block mb-2">Add Sub-Variants (Under ${valueEn})</span>
                     <div class="sub-variants-container mb-2" id="sub_variants_container_${variantCardId}_${optionIdx}"></div>
                     <div class="input-group input-group-sm mt-2" style="max-width: 500px;">
-                        <input type="text" class="form-control" id="sub_var_input_en_${variantCardId}_${optionIdx}" placeholder="Sub-Variant Name (EN) e.g. Color" />
-                        <input type="text" class="form-control text-end" id="sub_var_input_ar_${variantCardId}_${optionIdx}" placeholder="Sub-Variant Name (AR)" dir="rtl" />
+                        <input type="text" class="form-control" id="sub_var_input_en_${variantCardId}_${optionIdx}" pattern="[A-Za-z0-9 \s]+" title="English letters and numbers only" placeholder="Sub-Variant Name (EN) e.g. Color" />
+                        <input type="text" class="form-control text-end" id="sub_var_input_ar_${variantCardId}_${optionIdx}"
+                         pattern="[\u0600-\u06FF A-Za-z0-9 \s]+" title="Arabic or English letters and numbers" dir="rtl"  placeholder="Sub-Variant Name (AR)" />
                         <button class="btn btn-info text-white" type="button" onclick="window.ProductVariantsManager.addSubVariant(${variantCardId}, ${optionIdx})">Add Sub-Variant</button>
                     </div>
                 </div>
@@ -136,15 +139,17 @@ function getSubVariantTemplate(variantCardId, optionIdx, subVarIdx, nameEn, name
                 <input type="hidden" data-subvar-type="ParentOptionId" value="0" />
                 <input type="text" data-subvar-type="NameEn" class="d-none" value="${nameEn}" />
                 <input type="text" data-subvar-type="NameAr" class="d-none" value="${nameAr}" />
-
                 <div class="ps-3 border-start border-2 border-warning">
                     <label class="form-label small fw-bold text-warning d-block mb-2">Sub-Options, Price & Stock</label>
                     <div class="sub-options-container mb-2" id="sub_options_container_${variantCardId}_${optionIdx}_${subVarIdx}"></div>
                     <div class="input-group input-group-sm" style="max-width: 650px;">
-                        <input type="text" class="form-control" id="sub_opt_input_en_${variantCardId}_${optionIdx}_${subVarIdx}" placeholder="Option (EN) e.g. Silver" />
-                        <input type="text" class="form-control text-end" id="sub_opt_input_ar_${variantCardId}_${optionIdx}_${subVarIdx}" placeholder="Option (AR)" dir="rtl" />
-                        <input type="number" class="form-control" id="sub_opt_input_price_${variantCardId}_${optionIdx}_${subVarIdx}" placeholder="Price" min="0" step="0.01" value="0.00" style="max-width: 85px;" />
-                        <input type="number" class="form-control" id="sub_opt_input_stock_${variantCardId}_${optionIdx}_${subVarIdx}" placeholder="Stock" min="0" value="0" style="max-width: 75px;" />
+                        <input type="text" class="form-control" id="sub_opt_input_en_${variantCardId}_${optionIdx}_${subVarIdx}"
+                          pattern="[A-Za-z0-9 \s]+" title="English letters and numbers only" placeholder="Option (EN) e.g. Silver" />
+                        <input type="text" class="form-control text-end" id="sub_opt_input_ar_${variantCardId}_${optionIdx}_${subVarIdx}"
+                          pattern="(?=.*[\u0600-\u06FF])[\u0600-\u06FF\u0750-\u077FA-Za-z0-9 \s]+"
+                        title="Must contain at least one Arabic letter. English letters and numbers are also allowed." dir="rtl"  placeholder="Option (AR)"/>
+                        <input type="number" class="form-control" id="sub_opt_input_price_${variantCardId}_${optionIdx}_${subVarIdx}" placeholder="Price" min="0.01" step="0.01" value="0.01" style="max-width: 85px;" />
+                        <input type="number" class="form-control" id="sub_opt_input_stock_${variantCardId}_${optionIdx}_${subVarIdx}" placeholder="Stock" min="1" value="1" style="max-width: 75px;" />
                         <button class="btn btn-warning text-dark fw-bold" type="button" onclick="window.ProductVariantsManager.addSubOption(${variantCardId}, ${optionIdx}, ${subVarIdx})">Add Option</button>
                     </div>
                 </div>
@@ -155,15 +160,16 @@ function getSubVariantTemplate(variantCardId, optionIdx, subVarIdx, nameEn, name
 function getSubOptionRowTemplate(valueEn, valueAr, price = 0, stock = 0, id = 0, subVariantId = 0) {
     return `
         <div class="row g-2 align-items-center mb-2 bg-light p-2 rounded sub-option-row border mx-0">
-            <div class="col-sm-3"><input type="text" data-sub-type="NameEn" class="form-control form-control-sm" value="${valueEn}" required /></div>
-            <div class="col-sm-3"><input type="text" data-sub-type="NameAr" class="form-control form-control-sm text-end" value="${valueAr}" required dir="rtl" /></div>
+            <div class="col-sm-3"><input type="text" data-sub-type="NameEn" class="form-control form-control-sm" value="${valueEn}" pattern="[A-Za-z0-9 \s]+" title="English letters and numbers only" /></div>
+            <div class="col-sm-3"><input type="text" data-sub-type="NameAr" class="form-control form-control-sm text-end" value="${valueAr}" pattern="(?=.*[\u0600-\u06FF])[\u0600-\u06FF\u0750-\u077FA-Za-z0-9 \s]+"
+                title="Must contain at least one Arabic letter. English letters and numbers are also allowed."dir="rtl"  /></div>
             <div class="col-sm-3 col-5">
                 <div class="input-group input-group-sm">
                     <span class="input-group-text">JOD</span>
-                    <input type="number" data-sub-type="Price" class="form-control" value="${price}" min="0" step="0.01" required />
+                    <input type="number" data-sub-type="Price" class="form-control" value="${price}" min="0" step="0.01" />
                 </div>
             </div>
-            <div class="col-sm-2 col-5"><input type="number" data-sub-type="Stock" class="form-control form-control-sm" value="${stock}" min="0" required /></div>
+            <div class="col-sm-2 col-5"><input type="number" data-sub-type="Stock" class="form-control form-control-sm" value="${stock}" min="0" /></div>
             <div class="col-sm-1 col-2 text-end">
                 <input type="hidden" data-sub-type="Id" value="${id}" />
                 <input type="hidden" data-sub-type="ProductVariantId" value="${subVariantId}" />
@@ -174,12 +180,7 @@ function getSubOptionRowTemplate(valueEn, valueAr, price = 0, stock = 0, id = 0,
         </div>`;
 }
 
-
 function initWithData(variants, isNestedMode = false) {
-
-    console.log("initWithData called");
-    console.log("variants =", variants);
-
     productMode = isNestedMode ? "nested" : "simple";
     const container = document.getElementById("variantsList");
     if (!container) return;
@@ -212,7 +213,6 @@ function initWithData(variants, isNestedMode = false) {
                         const optNameAr = opt.nameAr || opt.NameAr || "";
                         const optPrice = opt.price !== undefined ? opt.price : (opt.Price || 0);
                         const optStock = opt.stock !== undefined ? opt.stock : (opt.Stock || 0);
-                        console.log('optParentVarId', optParentVarId);
 
                         optionsContainer.insertAdjacentHTML('beforeend',
                             getSimpleOptionRowTemplate(optNameEn, optNameAr, optPrice, optStock, optId, optParentVarId)
@@ -275,6 +275,7 @@ function initWithData(variants, isNestedMode = false) {
 
     reindexFormAttributes();
     attachFormSubmitListener();
+    updateAddButtonState();
 }
 
 function addSimpleVariantCard() {
@@ -283,6 +284,7 @@ function addSimpleVariantCard() {
     container.insertAdjacentHTML('beforeend', getSimpleVariantCardTemplate(variantIndex));
     variantIndex++;
     reindexFormAttributes();
+    updateAddButtonState();
 }
 
 function addNestedVariantCard() {
@@ -291,6 +293,7 @@ function addNestedVariantCard() {
     container.insertAdjacentHTML('beforeend', getNestedVariantCardTemplate(variantIndex));
     variantIndex++;
     reindexFormAttributes();
+    updateAddButtonState();
 }
 
 function addSimpleOption(idx) {
@@ -302,20 +305,21 @@ function addSimpleOption(idx) {
 
     if (!enIn || !arIn || !target || !enIn.value.trim() || !arIn.value.trim()) return;
 
+    const price = parseFloat(prIn.value) || 0;
+    const stock = parseInt(stIn.value) || 0;
+
+    if (price <= 0) { alert("Price must be greater than 0."); prIn.focus(); return; }
+    if (stock <= 0) { alert("Stock must be greater than 0."); stIn.focus(); return; }
+
     const cardElement = document.getElementById(`simple_card_${idx}`);
     const parentIdInput = cardElement ? cardElement.querySelector('[data-simple-type="Id"]') : null;
     const parentVariantId = parentIdInput ? parentIdInput.value : 1;
 
     target.insertAdjacentHTML('beforeend', getSimpleOptionRowTemplate(
-        enIn.value.trim(),
-        arIn.value.trim(),
-        parseFloat(prIn.value) || 0,
-        parseInt(stIn.value) || 0,
-        0,
-        parentVariantId
+        enIn.value.trim(), arIn.value.trim(), price, stock, 0, parentVariantId
     ));
 
-    enIn.value = ""; arIn.value = ""; prIn.value = "0.00"; stIn.value = "0";
+    enIn.value = ""; arIn.value = ""; prIn.value = "0.01"; stIn.value = "1";
     reindexFormAttributes();
 }
 
@@ -356,25 +360,28 @@ function addSubOption(vIdx, oIdx, svIdx) {
 
     if (!enIn || !arIn || !target || !enIn.value.trim() || !arIn.value.trim()) return;
 
-    target.insertAdjacentHTML('beforeend', getSubOptionRowTemplate(
-        enIn.value.trim(),
-        arIn.value.trim(),
-        parseFloat(prIn.value) || 0,
-        parseInt(stIn.value) || 0
-    ));
+    const price = parseFloat(prIn.value) || 0;
+    const stock = parseInt(stIn.value) || 0;
 
-    enIn.value = ""; arIn.value = ""; prIn.value = "0.00"; stIn.value = "0";
+    if (price <= 0) { alert("Price must be greater than 0."); prIn.focus(); return; }
+    if (stock <= 0) { alert("Stock must be greater than 0."); stIn.focus(); return; }
+
+    target.insertAdjacentHTML('beforeend', getSubOptionRowTemplate(enIn.value.trim(), arIn.value.trim(), price, stock));
+
+    enIn.value = ""; arIn.value = ""; prIn.value = "0.01"; stIn.value = "1";
     reindexFormAttributes();
 }
 
 function removeSimpleVariant(idx) {
     document.getElementById(`simple_card_${idx}`)?.remove();
     reindexFormAttributes();
+    updateAddButtonState();
 }
 
 function removeVariant(idx) {
     document.getElementById(`variant_card_${idx}`)?.remove();
     reindexFormAttributes();
+    updateAddButtonState();
 }
 
 function genericReindex() {
@@ -385,8 +392,6 @@ function reindexFormAttributes() {
     if (productMode === "simple") {
         const cards = document.querySelectorAll('.simple-variant-card');
         cards.forEach((card, vIdx) => {
-
-            // Read the variant's DB Id from the card
             const variantIdInput = card.querySelector('[data-simple-type="Id"]');
             const variantId = variantIdInput ? variantIdInput.value : 0;
 
@@ -400,14 +405,10 @@ function reindexFormAttributes() {
                 row.querySelectorAll('[data-simple-opt-type]').forEach(input => {
                     const type = input.getAttribute('data-simple-opt-type');
                     input.setAttribute('name', `SimpleProductVariants[${vIdx}].Options[${oIdx}].${type}`);
-
-                    if (type === 'ProductVariantId') {
-                        input.value = variantId;
-                    }
+                    if (type === 'ProductVariantId') { input.value = variantId; }
                 });
             });
         });
-
     } else {
         const cards = document.querySelectorAll('.variant-item-card');
         cards.forEach((card, vIdx) => {
@@ -427,10 +428,7 @@ function reindexFormAttributes() {
                 mOpt.querySelectorAll('[data-opt-type]').forEach(input => {
                     const type = input.getAttribute('data-opt-type');
                     input.setAttribute('name', `NestedProductVariants[${vIdx}].Options[${oIdx}].${type}`);
-
-                    if (type === 'ProductVariantId') {
-                        input.value = variantId;
-                    }
+                    if (type === 'ProductVariantId') { input.value = variantId; }
                 });
 
                 const subVars = mOpt.querySelectorAll('.sub-variant-group');
@@ -441,10 +439,7 @@ function reindexFormAttributes() {
                     sVar.querySelectorAll('[data-subvar-type]').forEach(input => {
                         const type = input.getAttribute('data-subvar-type');
                         input.setAttribute('name', `NestedProductVariants[${vIdx}].Options[${oIdx}].SubVariants[${svIdx}].${type}`);
-
-                        if (type === 'ParentOptionId') {
-                            input.value = mainOptId;
-                        }
+                        if (type === 'ParentOptionId') { input.value = mainOptId; }
                     });
 
                     const subOpts = sVar.querySelectorAll('.sub-option-row');
@@ -452,10 +447,7 @@ function reindexFormAttributes() {
                         sOpt.querySelectorAll('[data-sub-type]').forEach(input => {
                             const type = input.getAttribute('data-sub-type');
                             input.setAttribute('name', `NestedProductVariants[${vIdx}].Options[${oIdx}].SubVariants[${svIdx}].SubOptions[${soIdx}].${type}`);
-
-                            if (type === 'ProductVariantId') {
-                                input.value = subVarId;
-                            }
+                            if (type === 'ProductVariantId') { input.value = subVarId; }
                         });
                     });
                 });
@@ -478,7 +470,27 @@ function attachFormSubmitListener() {
     form.dataset.listenerAttached = "true";
 }
 
+function updateAddButtonState() {
+    const btn = document.querySelector('[onclick="window.ProductVariantsManager.addMainItem()"]');
+    if (!btn) return;
+    const simpleCards = document.querySelectorAll('.simple-variant-card');
+    const nestedCards = document.querySelectorAll('.variant-item-card');
+    const count = productMode === "simple" ? simpleCards.length : nestedCards.length;
+    const shouldDisable = count >= 1;
+    btn.disabled = shouldDisable;
+    btn.classList.toggle('disabled', shouldDisable);
+}
 window.ProductVariantsManager = {
+    reset: function () {
+        _variantIndex = 0;
+        _productMode = "simple";
+        const header = document.getElementById("variantsHeader");
+        const list = document.getElementById("variantsList");
+        if (header) header.innerHTML = "";
+        if (list) list.innerHTML = "";
+        const nestedInput = document.getElementById("HasNestedVariantsInput");
+        if (nestedInput) nestedInput.value = "false";
+    },
     initWithData: initWithData,
     addSimpleVariantCard: addSimpleVariantCard,
     addNestedVariantCard: addNestedVariantCard,
@@ -488,9 +500,11 @@ window.ProductVariantsManager = {
     addSubOption: addSubOption,
     removeSimpleVariant: removeSimpleVariant,
     removeVariant: removeVariant,
-    reindex: genericReindex,
+    reindex: function () { reindexFormAttributes(); },
+    updateAddButtonState: updateAddButtonState,
 
     init: function (initialMode) {
+        this.reset();
         productMode = initialMode || "simple";
         const hasNestedInput = document.getElementById("HasNestedVariantsInput");
         if (hasNestedInput) hasNestedInput.value = (productMode === "nested");
@@ -498,16 +512,20 @@ window.ProductVariantsManager = {
     },
 
     switchMode: function (mode) {
-        if (!confirm("Switching modes will clear your current added variants config. Proceed?")) {
-            const configModeInput = document.getElementById("VariantConfigMode");
-            if (configModeInput) configModeInput.value = productMode;
-            return;
+        const totalCards = document.querySelectorAll('.simple-variant-card, .variant-item-card').length;
+        if (totalCards > 0) {
+            if (!confirm("Switching modes will clear your current variant config. Proceed?")) {
+                const configModeInput = document.getElementById("VariantConfigMode");
+                if (configModeInput) configModeInput.value = _productMode;
+                return;
+            }
         }
         productMode = mode;
         const hasNestedInput = document.getElementById("HasNestedVariantsInput");
         if (hasNestedInput) hasNestedInput.value = (productMode === "nested");
 
         initWithData([], productMode === "nested");
+        updateAddButtonState();
     },
 
     addMainItem: function () {

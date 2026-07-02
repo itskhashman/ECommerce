@@ -22,14 +22,23 @@
 
                         <div class="mb-3">
                             <label asp-for="Email" class="form-label">@Localizer["EmailLabel"]</label>
-                            <input asp-for="Email" class="form-control" placeholder="name@example.com" />
+                            <input asp-for="Email" class="form-control" />
                             <span asp-validation-for="Email" class="text-danger"></span>
                         </div>
 
                         <div class="mb-3">
                             <label asp-for="Password" class="form-label">@Localizer["PasswordLabel"]</label>
-                            <input asp-for="Password" type="password" class="form-control" />
-                            <span asp-validation-for="Password" class="text-danger"></span>
+                            <div class="input-group position-relative">
+                                <input asp-for="Password" type="password" id="loginPassword" class="form-control pe-5" />
+                                <button class="btn btn-link text-secondary text-decoration-none border-0 position-absolute end-0 top-50 translate-middle-y"
+                                        type="button"
+                                        id="togglePasswordBtn"
+                                        onclick="togglePasswordVisibility()"
+                                        style="z-index: 5;">
+                                    <i class="bi bi-eye" id="togglePasswordIcon"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="Password" class="text-danger small"></span>
                         </div>
 
                         <div class="mb-3 form-check">
@@ -49,3 +58,26 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('loginPassword');
+            const icon = document.getElementById('togglePasswordIcon');
+
+            if (passwordInput && icon) {
+                if (passwordInput.type === 'password') {
+                    passwordInput.type = 'text';
+
+                    icon.classList.remove('bi-eye');
+                    icon.classList.add('bi-eye-slash');
+                } else {
+                    passwordInput.type = 'password';
+
+                    icon.classList.remove('bi-eye-slash');
+                    icon.classList.add('bi-eye');
+                }
+            }
+        }
+    </script>
+}

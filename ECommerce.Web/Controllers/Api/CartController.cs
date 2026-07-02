@@ -55,8 +55,7 @@ namespace ECommerce.Web.Controllers.Api
                 return Ok(new
                 {
                     success = true,
-                    message = "Quantity updated successfully!",
-                    data = updatedCart
+                    message = "Quantity updated successfully!"
                 });
             }
             catch (InvalidOperationException ex)

@@ -6,7 +6,7 @@ namespace ECommerce.Web.Models.ViewModels.Account
     {
         [Required(ErrorMessage = "Username is required.")]
         [StringLength(50, MinimumLength = 3, ErrorMessage = "Username must be between 3 and 50 characters.")]
-        [RegularExpression(@"^[a-zA-Z0-StringLength0-9_.-]+$", ErrorMessage = "Username can only contain letters, numbers, underscores, hyphens, and periods.")]
+        [RegularExpression(@"^[a-zA-Z0-9_.-]+$", ErrorMessage = "Username can only contain letters, numbers, underscores, hyphens, and periods.")]
         public string Username { get; set; } = null!;
 
         [Required(ErrorMessage = "Email address is required.")]

@@ -20,9 +20,18 @@ public class SearchController : Controller
         _wishlistService = wishlistService;
     }
 
-    [HttpGet]
+    [HttpGet("Search")]
+    [AllowAnonymous]
     public async Task<IActionResult> Search(SearchViewModel viewModel)
     {
+        if (User.Identity != null && User.Identity.IsAuthenticated && User.IsInRole("Admin"))
+        {
+            TempData["AlertTitle"] = "Access Denied";
+            TempData["AlertMessage"] = "Administrators cannot access the client storefront pages.";
+            TempData["AlertType"] = "warning";
+
+            return RedirectToAction("Dashboard", "Home");
+        }
         var results = await _searchService.GetSearchedProductAsync(
             viewModel.SearchString,
             viewModel.CategoryId,
@@ -39,7 +48,14 @@ public class SearchController : Controller
     [Authorize(Roles = "Customer")]
     public async Task<IActionResult> Details(int productId)
     {
-        var product = await _productService.GetByIdAsync(productId);
+        var product = await _productService.GetProductByIdAsync(productId);
+
+        if (product == null) {
+            ViewBag.AlertTitle = "Sorry!";
+            ViewBag.AlertMessage = "Product Not Avaliable for now.";
+            ViewBag.AlertType = "error";
+            return RedirectToAction("Search");
+        }
         var domainUserIdClaim = User.FindFirst("DomainUserId")?.Value;
         ViewBag.UserId = int.TryParse(domainUserIdClaim, out int userId) ? userId : 1;
         WishlistDto? wishlist = await _wishlistService.GetWishlistByUserIdAsync(ViewBag.UserId);

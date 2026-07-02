@@ -6,10 +6,10 @@ namespace ECommerce.Application.Interfaces
 {
     public interface IWishlistService
     {
-        Task<WishlistDto?> CreateWishlistAsync(int userId);
-        Task AddItemToWishlistAsync(int wishlistId, WishlistItemDto wishlistItemDto);
-        Task<WishlistDto?> GetWishlistByUserIdAsync(int userId);
-        Task RemoveItemFromWishlistAsync(int userId, int productId);
-        Task ClearWishlistAsync(int wishlistId);
+        public Task<WishlistDto?> CreateWishlistAsync(int userId);
+        public Task AddItemToWishlistAsync(int wishlistId, WishlistItemDto wishlistItemDto);
+        public Task<WishlistDto?> GetWishlistByUserIdAsync(int userId);
+        public Task RemoveItemFromWishlistAsync(int userId, int productId);
+        public Task ClearWishlistAsync(int wishlistId);
     }
 }

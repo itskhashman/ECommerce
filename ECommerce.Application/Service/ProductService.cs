@@ -22,19 +22,23 @@ namespace ECommerce.Application.Service
         {
             return await _productRepository.GetTotalProductsAsync();
         }
-        public async Task<Dictionary<int, ProductDto>> GetTopProductsAsync()
+        public async Task<IEnumerable<ProductDto>?> GetTopProductsAsync()
         {
-            var topProducts = await _productRepository.GetTopProductsAsync();
+            var topProductsDict = await _productRepository.GetTopProductsAsync();
 
+            var productIds = topProductsDict.Keys.ToList();
+            var allProducts = await _productRepository.GetAllProductsWithMainImageAsync();
+            var products = allProducts
+                .Where(p => productIds.Contains(p.Id));
 
-            return topProducts.ToDictionary(
-                p => p.Key,
-                p => new ProductDto
-                {
-                    Id = p.Value.Id,
-                    NameAr = p.Value.NameAr,
-                    NameEn = p.Value.NameEn,
-                });
+            return products.Select(p => new ProductDto
+            {
+                Id = p.Id,
+                NameAr = p.NameAr,
+                NameEn = p.NameEn,
+                TotalSold = topProductsDict.ContainsKey(p.Id) ? topProductsDict[p.Id] : 0
+            })
+            .OrderByDescending(p => p.TotalSold);
         }
         public async Task<IEnumerable<ProductDto>?> GetNewestProductsAsync()
         {
@@ -79,6 +83,13 @@ namespace ECommerce.Application.Service
         public async Task<ProductDto?> GetByIdAsync(int id)
         {
             var product = await _productRepository.GetAllProductDetailsAsync(id);
+            if (product == null) return null;
+
+            return MapProductToProductDto(product);
+        }
+        public async Task<ProductDto?> GetProductByIdAsync(int id)
+        {
+            var product = await _productRepository.GetProductDetailsAsync(id);
             if (product == null) return null;
 
             return MapProductToProductDto(product);
@@ -152,8 +163,7 @@ namespace ECommerce.Application.Service
                     ProductId = mappedProduct.Id,
                     URL = imgDto.URL,
                     IsMain = imgDto.IsMain,
-                    AltText = imgDto.AltText,
-                    CreatedAt = originalImg?.CreatedAt ?? DateTime.UtcNow
+                    AltText = imgDto.AltText
                 });
             }
 
@@ -370,80 +380,145 @@ namespace ECommerce.Application.Service
             }
             else
             {
-                foreach (var sku in skus)
+                if (skus.Any())
                 {
-                    if (sku.SKUJoinOptions == null || sku.SKUJoinOptions.Count < 2)
-                        continue;
-
-                    var joinedVariantOptions = sku.SKUJoinOptions
-                        .Select(jo => jo.ProductVariantOptions)
-                        .Where(o => o != null && o.ProductVariant != null)
-                        .ToList();
-
-                    var mainOptionEntity = joinedVariantOptions.FirstOrDefault(o => o.ProductVariant.IsMainVariant);
-                    var subOptionEntity = joinedVariantOptions.FirstOrDefault(o => !o.ProductVariant.IsMainVariant);
-
-                    if (mainOptionEntity == null || subOptionEntity == null)
-                        continue;
-
-                    var mainVariantEntity = mainOptionEntity.ProductVariant;
-                    var subVariantEntity = subOptionEntity.ProductVariant;
-
-                    var nestedVariantDto = updateDto.NestedProductVariants
-                        .FirstOrDefault(v => v.Id == mainVariantEntity.Id);
-                    if (nestedVariantDto == null)
+                    foreach (var sku in skus)
                     {
-                        nestedVariantDto = new NestedVariantDto
+                        if (sku.SKUJoinOptions == null || sku.SKUJoinOptions.Count < 2)
+                            continue;
+
+                        var joinedVariantOptions = sku.SKUJoinOptions
+                            .Select(jo => jo.ProductVariantOptions)
+                            .Where(o => o != null && o.ProductVariant != null)
+                            .ToList();
+
+                        var mainOptionEntity = joinedVariantOptions.FirstOrDefault(o => o.ProductVariant.IsMainVariant);
+                        var subOptionEntity = joinedVariantOptions.FirstOrDefault(o => !o.ProductVariant.IsMainVariant);
+
+                        if (mainOptionEntity == null || subOptionEntity == null)
+                            continue;
+
+                        var mainVariantEntity = mainOptionEntity.ProductVariant;
+                        var subVariantEntity = subOptionEntity.ProductVariant;
+
+                        var nestedVariantDto = updateDto.NestedProductVariants
+                            .FirstOrDefault(v => v.Id == mainVariantEntity.Id);
+                        if (nestedVariantDto == null)
                         {
-                            Id = mainVariantEntity.Id,
-                            NameEn = mainVariantEntity.NameEn,
-                            NameAr = mainVariantEntity.NameAr,
-                            Options = new List<NestedMainOptionDto>()
-                        };
-                        updateDto.NestedProductVariants.Add(nestedVariantDto);
+                            nestedVariantDto = new NestedVariantDto
+                            {
+                                Id = mainVariantEntity.Id,
+                                NameEn = mainVariantEntity.NameEn,
+                                NameAr = mainVariantEntity.NameAr,
+                                Options = new List<NestedMainOptionDto>()
+                            };
+                            updateDto.NestedProductVariants.Add(nestedVariantDto);
+                        }
+
+                        var mainOptionDto = nestedVariantDto.Options
+                            .FirstOrDefault(o => o.Id == mainOptionEntity.Id);
+                        if (mainOptionDto == null)
+                        {
+                            mainOptionDto = new NestedMainOptionDto
+                            {
+                                Id = mainOptionEntity.Id,
+                                ProductVariantId = mainVariantEntity.Id,
+                                NameEn = mainOptionEntity.NameEn,
+                                NameAr = mainOptionEntity.NameAr,
+                                SubVariants = new List<NestedSubVariantDto>()
+                            };
+                            nestedVariantDto.Options.Add(mainOptionDto);
+                        }
+
+                        var subVariantDto = mainOptionDto.SubVariants
+                            .FirstOrDefault(v => v.Id == subVariantEntity.Id);
+                        if (subVariantDto == null)
+                        {
+                            subVariantDto = new NestedSubVariantDto
+                            {
+                                Id = subVariantEntity.Id,
+                                ParentOptionId = mainOptionEntity.Id,
+                                NameEn = subVariantEntity.NameEn,
+                                NameAr = subVariantEntity.NameAr,
+                                SubOptions = new List<NestedSubOptionDto>()
+                            };
+                            mainOptionDto.SubVariants.Add(subVariantDto);
+                        }
+
+                        if (!subVariantDto.SubOptions.Any(o => o.Id == subOptionEntity.Id))
+                        {
+                            subVariantDto.SubOptions.Add(new NestedSubOptionDto
+                            {
+                                Id = subOptionEntity.Id,
+                                ProductVariantId = subVariantEntity.Id,
+                                NameEn = subOptionEntity.NameEn,
+                                NameAr = subOptionEntity.NameAr,
+                                Price = sku.Price,
+                                Stock = sku.Stock
+                            });
+                        }
                     }
+                }
+                else
+                {
 
-                    var mainOptionDto = nestedVariantDto.Options
-                        .FirstOrDefault(o => o.Id == mainOptionEntity.Id);
-                    if (mainOptionDto == null)
-                    {
-                        mainOptionDto = new NestedMainOptionDto
-                        {
-                            Id = mainOptionEntity.Id,
-                            ProductVariantId = mainVariantEntity.Id,
-                            NameEn = mainOptionEntity.NameEn,
-                            NameAr = mainOptionEntity.NameAr,
-                            SubVariants = new List<NestedSubVariantDto>()
-                        };
-                        nestedVariantDto.Options.Add(mainOptionDto);
-                    }
+                    var mainVariants = productVariants.Where(v => v.IsMainVariant).ToList();
+                    var subVariants = productVariants.Where(v => !v.IsMainVariant).ToList();
 
-                    var subVariantDto = mainOptionDto.SubVariants
-                        .FirstOrDefault(v => v.Id == subVariantEntity.Id);
-                    if (subVariantDto == null)
+                    foreach (var mainVariant in mainVariants)
                     {
-                        subVariantDto = new NestedSubVariantDto
-                        {
-                            Id = subVariantEntity.Id,
-                            ParentOptionId = mainOptionEntity.Id,
-                            NameEn = subVariantEntity.NameEn,
-                            NameAr = subVariantEntity.NameAr,
-                            SubOptions = new List<NestedSubOptionDto>()
-                        };
-                        mainOptionDto.SubVariants.Add(subVariantDto);
-                    }
+                        var nestedVariantDto = updateDto.NestedProductVariants
+                            .FirstOrDefault(v => v.Id == mainVariant.Id);
 
-                    if (!subVariantDto.SubOptions.Any(o => o.Id == subOptionEntity.Id))
-                    {
-                        subVariantDto.SubOptions.Add(new NestedSubOptionDto
+                        if (nestedVariantDto == null)
                         {
-                            Id = subOptionEntity.Id,
-                            ProductVariantId = subVariantEntity.Id,
-                            NameEn = subOptionEntity.NameEn,
-                            NameAr = subOptionEntity.NameAr,
-                            Price = sku.Price,
-                            Stock = sku.Stock
-                        });
+                            nestedVariantDto = new NestedVariantDto
+                            {
+                                Id = mainVariant.Id,
+                                NameEn = mainVariant.NameEn,
+                                NameAr = mainVariant.NameAr,
+                                Options = new List<NestedMainOptionDto>()
+                            };
+                            updateDto.NestedProductVariants.Add(nestedVariantDto);
+                        }
+
+                        foreach (var mainOption in mainVariant.ProductVariantOptions)
+                        {
+                            var mainOptionDto = nestedVariantDto.Options
+                                .FirstOrDefault(o => o.Id == mainOption.Id);
+
+                            if (mainOptionDto == null)
+                            {
+                                mainOptionDto = new NestedMainOptionDto
+                                {
+                                    Id = mainOption.Id,
+                                    ProductVariantId = mainVariant.Id,
+                                    NameEn = mainOption.NameEn,
+                                    NameAr = mainOption.NameAr,
+                                    SubVariants = new List<NestedSubVariantDto>()
+                                };
+                                nestedVariantDto.Options.Add(mainOptionDto);
+                            }
+
+                            foreach (var subVariant in subVariants)
+                            {
+                                var subVariantDto = mainOptionDto.SubVariants
+                                    .FirstOrDefault(v => v.Id == subVariant.Id);
+
+                                if (subVariantDto == null)
+                                {
+                                    subVariantDto = new NestedSubVariantDto
+                                    {
+                                        Id = subVariant.Id,
+                                        ParentOptionId = mainOption.Id,
+                                        NameEn = subVariant.NameEn,
+                                        NameAr = subVariant.NameAr,
+                                        SubOptions = new List<NestedSubOptionDto>()
+                                    };
+                                    mainOptionDto.SubVariants.Add(subVariantDto);
+                                }
+                            }
+                        }
                     }
                 }
             }

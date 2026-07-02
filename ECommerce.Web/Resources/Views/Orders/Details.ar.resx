@@ -171,4 +171,16 @@
   <data name="BackToOrdersButton" xml:space="preserve">
     <value>العودة إلى الطلبات</value>
   </data>
+  <data name="OrderAddressHeading" xml:space="preserve">
+    <value>عنوان الشحن</value>
+  </data>
+  <data name="LabelCity" xml:space="preserve">
+    <value>المدينة</value>
+  </data>
+  <data name="LabelStreet" xml:space="preserve">
+    <value>اسم الشارع</value>
+  </data>
+  <data name="LabelPostalCode" xml:space="preserve">
+    <value>الرمز البريدي</value>
+  </data>
 </root>

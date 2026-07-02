@@ -5,6 +5,8 @@
 @{
     Layout = "_Layout";
     var isRtl = System.Globalization.CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+    ViewData["Title"] = Localizer["ManageProducts"];
+
 }
 
 <div class="container py-4" dir="@(isRtl ? "rtl" : "ltr")">
@@ -107,7 +109,7 @@
                 modalClass: "productCreate"
             });
 
-            productEditModal = new ModalManager({
+             productEditModal = new ModalManager({
                 viewUrl: "/Products/Edit",
                 modalClass: "productEdit",
                 scriptUrl: "/js/product-variants.js"

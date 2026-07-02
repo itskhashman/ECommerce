@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- https://go.microsoft.com/fwlink/?LinkID=208121. -->
+<Project>
+  <PropertyGroup>
+    <_PublishTargetUrl>C:\Users\omar\OneDrive\Desktop\TPS\ECommerce\ECommerce.Web\bin\Release\net7.0\publish\</_PublishTargetUrl>
+    <History>True|2026-06-29T08:52:06.2278623Z||;False|2026-06-29T11:50:02.3699777+03:00||;True|2026-06-29T11:11:32.4505075+03:00||;True|2026-06-29T11:00:55.7824538+03:00||;</History>
+    <LastFailureDetails />
+    <TimeStampOfAssociatedLegacyPublishXmlFile />
+  </PropertyGroup>
+  <ItemGroup>
+    <DestinationConnectionStrings Include="DefaultConnection">
+      <Value>Server=KHASHMAN-PC\SQLEXPRESS%3bDatabase=ECommerceDb%3bTrusted_Connection=True%3bTrustServerCertificate=True%3bMultipleActiveResultSets=true</Value>
+    </DestinationConnectionStrings>
+  </ItemGroup>
+</Project>

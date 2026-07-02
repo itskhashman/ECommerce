@@ -26,7 +26,6 @@ namespace ECommerce.Application.Service
         {
             return await _orderRepository.GetTotalOrdersAsync();
         }
-
         public async Task<int?> GetTotalPendingAsync()
         {
             return await _orderRepository.GetTotalPendingAsync();
@@ -84,64 +83,99 @@ namespace ECommerce.Application.Service
                 throw new ArgumentException("Cannot create an order from an empty cart.");
             }
 
-            var orderItems = cart.CartItems.Select((item, index) =>
+            if (addressId == 0)
             {
-                var basePrice = item.Sku.Price;
-                var quantity = item.Quantity;
-                decimal discountAmount = 0;
+                throw new ArgumentException("Cannot create an order without a chosen address.");
+            }
 
-                if (item.Sku?.Product.DiscountTypeId != null)
+            await _orderRepository.BeginTransactionAsync();
+            try
+            {
+                var orderItems = new List<OrderItem>();
+
+                foreach (var (item, index) in cart.CartItems.Select((item, idx) => (item, idx)))
                 {
-                    var product = item.Sku.Product;
-                    if (product.DiscountTypeId == 1)
+
+                    var dbProduct = await _productRepository.GetProductBySkuId(item.SkuId);
+                    if (dbProduct == null)
                     {
-                        discountAmount = (basePrice * (product.DiscountAmount.Value / 100m)) * quantity;
+                        throw new Exception($"Product with SKU ID {item.SkuId} no longer exists.");
                     }
-                    else
+                    var dbSku = dbProduct.Skus.First();
+                    if (dbSku == null)
                     {
-                        discountAmount = product.DiscountAmount.Value * quantity;
+                        throw new Exception($"SKU with ID {item.SkuId} no longer exists.");
                     }
+
+                    if (dbSku.Stock < item.Quantity)
+                    {
+                        throw new InvalidOperationException($"Insufficient stock for {dbProduct?.NameEn}. Available: {dbSku.Stock}, Requested: {item.Quantity}.");
+                    }
+
+                    var basePrice = item.PriceAtAddTime;
+                    var quantity = item.Quantity;
+                    decimal discountAmount = 0;
+
+                    if (dbProduct?.DiscountTypeId != null)
+                    {
+                        if (dbProduct.DiscountTypeId == 1)
+                        {
+                            discountAmount = (basePrice * (dbProduct.DiscountAmount.Value / 100m)) * quantity;
+                        }
+                        else
+                        {
+                            discountAmount = dbProduct.DiscountAmount.Value * quantity;
+                        }
+                    }
+
+                    var subTotal = (basePrice * quantity) - discountAmount;
+
+                    orderItems.Add(new OrderItem
+                    {
+                        SkuId = item.SkuId,
+                        Quantity = quantity,
+                        PriceAtPurchase = basePrice,
+                        DiscountAmount = discountAmount,
+                        SubTotal = subTotal,
+                        OrderItemNumber = index + 1,
+                        ProductNameEn = item?.Sku?.Product?.NameEn,
+                        ProductNameAr = item?.Sku?.Product?.NameAr,
+                        SkuCode = dbSku.SkuCode
+                    });
+
+
+                    await _productRepository.UpdateProductStockAsync(item.SkuId, quantity);
                 }
 
-                var subTotal = (basePrice * quantity) - discountAmount;
-
-                return new OrderItem
+                var order = new Order
                 {
-                    SkuId = item.SkuId,
-                    Quantity = quantity,
-                    PriceAtPurchase = basePrice,
-                    DiscountAmount = discountAmount,
-                    SubTotal = subTotal,
-                    OrderItemNumber = index + 1,
-                    ProductNameEn = item.Sku?.Product?.NameEn,
-                    ProductNameAr = item.Sku?.Product?.NameAr,
-                    SkuCode = item.Sku?.SkuCode
+                    UserId = userId,
+                    OrderNumber = "TEMP",
+                    OrderItems = orderItems,
+                    TotalAmount = orderItems.Sum(x => x.SubTotal),
+                    CurrencyCode = "JOD",
+                    OrderStatusId = 1, 
+                    AddressId = addressId,
+                    PaymentId = paymentMethodId,
+                    ShippingCost = 0
                 };
-            }).ToList();
 
-            var order = new Order
-            {
-                UserId = userId,
-                OrderNumber = "",
-                OrderItems = orderItems,
-                TotalAmount = orderItems.Sum(x => x.SubTotal),
-                CurrencyCode = "JOD",
-                OrderStatusId = 1,
-                AddressId = addressId,
-                PaymentId = paymentMethodId,
-                ShippingCost = 0
-            };
+                var createdOrder = await _orderRepository.CreateOrderByUserIdAsync(userId, order);
 
-            var createdOrder = await _orderRepository.CreateOrderByUserIdAsync(userId, order);
+                createdOrder.OrderNumber = $"ORD-{createdOrder.Id.ToString("D8")}";
+                createdOrder = await _orderRepository.UpdateOrderAsync(createdOrder);
 
-            createdOrder.OrderNumber = $"ORD-{createdOrder.Id.ToString("D8")}";
-            createdOrder = await _orderRepository.UpdateOrderAsync(createdOrder);
-            await _cartRepository.ClearCartAsync(cart.Id);
-            foreach (var item in order.OrderItems)
-            {
-                await _productRepository.UpdateProductStockAsync(item.SkuId, item.Quantity);
+                await _cartRepository.ClearCartAsync(cart.Id);
+
+                await _orderRepository.CommitTransactionAsync();
+
+                return _mapper.Map<OrderDto>(createdOrder);
             }
-            return _mapper.Map<OrderDto>(createdOrder);
+            catch (Exception)
+            {
+                await _orderRepository.RollbackTransactionAsync();
+                throw;
+            }
         }
         public async Task<OrderDto?> UpdateOrderAsync(int orderId, int orderStatusId)
         {

@@ -103,7 +103,7 @@
                     class="form-select"
                     asp-items="ViewBag.MainCategories"
                     onchange="loadSubCategories(this.value)">
-                <option value="">@Localizer["SelectMainCategoryPlaceholder"]</option>
+                <option value="" selected disabled>@Localizer["SelectMainCategoryPlaceholder"]</option>
             </select>
             <span asp-validation-for="MainCategoryId" class="text-danger"></span>
         </div>
@@ -111,7 +111,7 @@
         <div class="form-group mb-3">
             <label asp-for="CategoryId" class="form-label">@Localizer["SubCategoryLabel"]</label><span class="text-danger">*</span>
             <select asp-for="CategoryId" id="CategoryId" class="form-select" asp-items="ViewBag.SubCategories">
-                <option value="">@Localizer["SelectSubCategoryPlaceholder"]</option>
+                <option value="" selected disabled>@Localizer["SelectSubCategoryPlaceholder"]</option>
             </select>
             <span asp-validation-for="CategoryId" class="text-danger"></span>
         </div>
@@ -150,8 +150,8 @@
                             @Localizer["VariantConfigModeLabel"]
                         </label>
                         <select class="form-select form-select-sm fw-bold" id="VariantConfigMode" name="VariantConfigMode" onchange="window.ProductVariantsManager.switchMode(this.value)">
-                            <option value="simple" selected>@Localizer["SimpleStructureOption"]</option>
-                            <option value="nested">@Localizer["NestedStructureOption"]</option>
+                            <!option value="simple" @(Model?.HasNestedVariants == false ? "selected" : "")>@Localizer["SimpleStructureOption"]</!option>
+                            <!option value="nested" @(Model?.HasNestedVariants == true ? "selected" : "")>@Localizer["NestedStructureOption"]</!option>
                         </select>
                     </div>
                 </div>
@@ -196,8 +196,8 @@
         function initializeVariantsLayout() {
             const isNestedMode = @Json.Serialize(Model?.HasNestedVariants ?? false);
             const existingVariants = @Json.Serialize(
-                                                                                Model?.HasNestedVariants == true ? Model.NestedProductVariants : Model?.SimpleProductVariants
-                                                                );
+                                                                                                                                                                                                                                                                                                                                Model?.HasNestedVariants == true ? Model.NestedProductVariants : Model?.SimpleProductVariants
+                                                                                                                                                                                                                                                           );
 
             console.log("Loaded Dynamic Variant Payload:", existingVariants);
 
@@ -205,20 +205,29 @@
                 window.ProductVariantsManager.initWithData(existingVariants, isNestedMode);
             }
         }
+
+        var modal = document.querySelector('.modal');
+        if (modal) {
+            modal.addEventListener('hidden.bs.modal', function () {
+                setTimeout(function () {
+                    location.reload();
+                }, 100);
+            });
+        }
     })();
 
-    function setMainImage(radioInput) {
+        function setMainImage(radioInput) {
         const wrapper = document.getElementById("currentGalleryWrapper");
         if (!wrapper) return;
 
         wrapper.querySelectorAll('.main-image-state-input').forEach(input => {
-            input.value = "false";
+            input.value = "False";
         });
 
         const activeCard = radioInput.closest('.gallery-img-card');
         if (activeCard) {
             const stateInput = activeCard.querySelector('.main-image-state-input');
-            if (stateInput) stateInput.value = "true";
+            if (stateInput) stateInput.value = "True";
         }
     }
 

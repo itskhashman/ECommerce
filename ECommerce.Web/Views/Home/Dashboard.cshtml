@@ -164,10 +164,10 @@
                             {
                                 foreach (var category in Model.TopCategories)
                                 {
-                                    var localizedCatName = isRtl ? category.Value.NameAr : category.Value.NameEn;
+                                    var localizedCatName = isRtl ? category.NameAr : category.NameEn;
                                     <tr>
                                         <td>@localizedCatName</td>
-                                        <td>@category.Key</td>
+                                        <td>@category.TotalSold</td>
                                     </tr>
                                 }
                             }
@@ -197,10 +197,10 @@
                             {
                                 foreach (var product in Model.TopProducts)
                                 {
-                                    var localizedProdName = isRtl ? product.Value.NameAr : product.Value.NameEn;
+                                    var localizedProdName = isRtl ? product.NameAr : product.NameEn;
                                     <tr>
                                         <td>@localizedProdName</td>
-                                        <td>@product.Key</td>
+                                        <td>@product.TotalSold</td>
                                     </tr>
                                 }
                             }

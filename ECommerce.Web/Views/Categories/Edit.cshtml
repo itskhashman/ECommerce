@@ -64,3 +64,21 @@
         <button type="submit" class="btn btn-warning px-4 text-white fw-medium shadow-sm">@Localizer["SaveChangesButton"]</button>
     </div>
 </form>
+
+@if (ViewBag.AlertMessage != null)
+{
+    <script>
+        Swal.fire({
+            title: "@(ViewBag.AlertTitle ?? "Error")",
+            text: "@ViewBag.AlertMessage",
+            icon: "@(ViewBag.AlertType ?? "error")",
+            position: 'center',
+            showConfirmButton: true,
+            confirmButtonColor: '#212529',
+            customClass: {
+                popup: 'rounded-0',
+                confirmButton: 'rounded-0 text-uppercase small px-4'
+            }
+        });
+    </script>
+}

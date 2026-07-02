@@ -3,6 +3,7 @@
 using ECommerce.Application.DTOs.Address;
 using ECommerce.Application.DTOs.Lookups;
 using ECommerce.Application.DTOs.User;
+using System.ComponentModel.DataAnnotations;
 
 namespace ECommerce.Application.DTOs.Order
 {
@@ -10,6 +11,7 @@ namespace ECommerce.Application.DTOs.Order
     {
         public int UserId { get; set; }
         public UserDto User { get; set; } = null!;
+        [MaxLength(20)]
         public string OrderNumber { get; set; } = null!;
         public decimal TotalAmount { get; set; }
         public int AddressId { get; set; }

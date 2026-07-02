@@ -195,4 +195,7 @@
   <data name="SimpleStructureOption" xml:space="preserve">
     <value>Simple Structure</value>
   </data>
+  <data name="VariantConfigModeLabel" xml:space="preserve">
+    <value>Product Variant Mode</value>
+  </data>
 </root>
